@@ -32,14 +32,9 @@ const Canvas = ({ sendPos, socket }: CanvasProps) => {
         }
     }
 
-    const handleDrawingMsg = (event: MessageEvent) => {
-        const data = JSON.parse(event.data) 
-        console.log("position received")
-            if (!data.prev) {
-                drawDot(data.cur.x, data.cur.y)
-            } else {
-                drawLine(data.prev, data.cur)
-            }
+    const handleUp = () => {
+        isDrawing.current = false
+        prevPosition.current = null
     }
 
     useEffect(() => {
@@ -49,9 +44,26 @@ const Canvas = ({ sendPos, socket }: CanvasProps) => {
                 contextRef.current.lineWidth = 4
             }
         }
+
+        window.addEventListener("blur", handleUp)
+
+        return () => {
+            window.removeEventListener("blur", handleUp)
+        }
+
     }, [])
 
     useEffect(() => {
+        const handleDrawingMsg = (event: MessageEvent) => {
+            const data = JSON.parse(event.data) 
+            console.log("position received")
+                if (!data.prev) {
+                    drawDot(data.cur.x, data.cur.y)
+                } else {
+                    drawLine(data.prev, data.cur)
+                }
+        }
+
         if (socket) {
             socket.addEventListener("message", handleDrawingMsg)
         }
@@ -77,14 +89,9 @@ const Canvas = ({ sendPos, socket }: CanvasProps) => {
         if (event.button === 0) {
             isDrawing.current = true
             drawDot(x, y)
-            sendPos(prevPosition.current, {x, y})
+            sendPos(null, {x, y})
             prevPosition.current = {x, y}
         }
-    }
-
-    const handleUp = () => {
-        isDrawing.current = false
-        prevPosition.current = null
     }
 
     const handleMove = (event: React.PointerEvent<HTMLCanvasElement>) => {
