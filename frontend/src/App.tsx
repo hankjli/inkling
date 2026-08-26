@@ -2,6 +2,7 @@ import Canvas from "./components/Canvas"
 import styles from "./App.module.css"
 import { useEffect, useState } from "react"
 import type { Position } from "./types/drawing"
+import type { ClientMessage } from "./types/message"
 
 const App = () => {
 
@@ -21,9 +22,15 @@ const App = () => {
   }, [])
 
   const sendPos = (prev: Position | null, cur: Position) => {
-    if (socket && socket.readyState === 1) {
-      socket.send(JSON.stringify({prev, cur}))
-      console.log("position sent")
+    if (socket && socket.readyState === WebSocket.OPEN) {
+
+      const message: ClientMessage = {
+        type: "draw",
+        prev,
+        cur
+      }
+
+      socket.send(JSON.stringify(message))
     }
   }
 
