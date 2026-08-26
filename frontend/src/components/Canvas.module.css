@@ -1,5 +1,4 @@
 .canvas {
     border-style: solid;
-    display: flex;
-    justify-content: center;
+    cursor: url("../assets/brush_24dp_1F1F1F_FILL0_wght400_GRAD0_opsz24.svg") 2 22, crosshair;
 }

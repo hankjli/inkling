@@ -1,12 +1,13 @@
 import { useRef, useEffect } from "react"
+import type { Position } from "../types/drawing"
 import styles from "./Canvas.module.css"
 
-const Canvas = () => {
+type CanvasProps = {
+    sendPos: (prev: Position | null, cur: Position) => void;
+    socket: WebSocket | null;
+}
 
-    type Position = {
-        x: number
-        y: number
-    }
+const Canvas = ({ sendPos, socket }: CanvasProps) => {
 
     const isDrawing = useRef(false)
     const canvasRef = useRef<HTMLCanvasElement | null>(null)
@@ -16,8 +17,38 @@ const Canvas = () => {
     useEffect(() => {
         if (canvasRef.current) {
             contextRef.current = canvasRef.current.getContext("2d")
+            if (contextRef.current) {
+                contextRef.current.lineWidth = 4
+            }
         }
-    }, [])
+
+        if (socket) {
+            socket.addEventListener("message", (event) => {
+                const data = JSON.parse(event.data)
+                
+                if (!data.prev) {
+                    console.log("dot")
+                    if (contextRef.current) {
+                        contextRef.current.beginPath()
+                        contextRef.current.arc(data.cur.x, data.cur.y, 2, 0, Math.PI * 2)
+                        contextRef.current.fillStyle = contextRef.current.strokeStyle
+                        contextRef.current.fill()
+                    }
+
+                } else {
+                    console.log("line")
+                    if (contextRef.current) {
+                        contextRef.current.beginPath()
+                        contextRef.current.moveTo(data.prev.x, data.prev.y)
+                        contextRef.current.lineTo(data.cur.x, data.cur.y)
+                        contextRef.current.stroke()
+                    }
+                }
+            })
+        }
+
+
+    }, [socket])
 
     const getCanvasPoint = (event: React.PointerEvent<HTMLCanvasElement>) => {
         const rect = event.currentTarget.getBoundingClientRect()
@@ -34,12 +65,12 @@ const Canvas = () => {
             isDrawing.current = true
 
             if (contextRef.current) {
-                contextRef.current.lineWidth = 4
-
                 contextRef.current.beginPath()
                 contextRef.current.arc(x, y, 2, 0, Math.PI * 2)
                 contextRef.current.fillStyle = contextRef.current.strokeStyle
                 contextRef.current.fill()
+
+                sendPos(prevPosition.current, {x, y})
             }
 
             prevPosition.current = {x, y}
@@ -61,6 +92,8 @@ const Canvas = () => {
                 contextRef.current.moveTo(prevPosition.current.x, prevPosition.current.y)
                 contextRef.current.lineTo(x, y)
                 contextRef.current.stroke()
+
+                sendPos(prevPosition.current, {x, y})
 
                 prevPosition.current = {x, y}
             }
