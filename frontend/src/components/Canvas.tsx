@@ -1,5 +1,5 @@
 import { useRef, useEffect } from "react"
-import type { Position } from "../types/drawing"
+import type { Position } from "../../../shared/drawing"
 import styles from "./Canvas.module.css"
 
 type CanvasProps = {

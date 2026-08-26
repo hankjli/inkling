@@ -1,8 +1,8 @@
 import Canvas from "./components/Canvas"
 import styles from "./App.module.css"
 import { useEffect, useState } from "react"
-import type { Position } from "./types/drawing"
-import type { ClientMessage } from "./types/message"
+import type { Position } from "../../shared/drawing"
+import type { ClientMessage } from "../../shared/message"
 
 const App = () => {
 
