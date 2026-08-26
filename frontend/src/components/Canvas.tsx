@@ -14,6 +14,34 @@ const Canvas = ({ sendPos, socket }: CanvasProps) => {
     const contextRef = useRef<CanvasRenderingContext2D | null>(null)
     const prevPosition = useRef<Position | null>(null)
 
+    const drawDot = (x: number, y:number) => {
+        if (contextRef.current) {
+            contextRef.current.beginPath()
+            contextRef.current.arc(x, y, 2, 0, Math.PI * 2)
+            contextRef.current.fillStyle = contextRef.current.strokeStyle
+            contextRef.current.fill()
+        }
+    }
+
+    const drawLine = (prev: Position, cur: Position) => {
+        if (contextRef.current) {
+            contextRef.current.beginPath()
+            contextRef.current.moveTo(prev.x, prev.y)
+            contextRef.current.lineTo(cur.x, cur.y)
+            contextRef.current.stroke()
+        }
+    }
+
+    const handleDrawingMsg = (event: MessageEvent) => {
+        const data = JSON.parse(event.data) 
+        console.log("position received")
+            if (!data.prev) {
+                drawDot(data.cur.x, data.cur.y)
+            } else {
+                drawLine(data.prev, data.cur)
+            }
+    }
+
     useEffect(() => {
         if (canvasRef.current) {
             contextRef.current = canvasRef.current.getContext("2d")
@@ -21,33 +49,18 @@ const Canvas = ({ sendPos, socket }: CanvasProps) => {
                 contextRef.current.lineWidth = 4
             }
         }
+    }, [])
 
+    useEffect(() => {
         if (socket) {
-            socket.addEventListener("message", (event) => {
-                const data = JSON.parse(event.data)
-                
-                if (!data.prev) {
-                    console.log("dot")
-                    if (contextRef.current) {
-                        contextRef.current.beginPath()
-                        contextRef.current.arc(data.cur.x, data.cur.y, 2, 0, Math.PI * 2)
-                        contextRef.current.fillStyle = contextRef.current.strokeStyle
-                        contextRef.current.fill()
-                    }
-
-                } else {
-                    console.log("line")
-                    if (contextRef.current) {
-                        contextRef.current.beginPath()
-                        contextRef.current.moveTo(data.prev.x, data.prev.y)
-                        contextRef.current.lineTo(data.cur.x, data.cur.y)
-                        contextRef.current.stroke()
-                    }
-                }
-            })
+            socket.addEventListener("message", handleDrawingMsg)
         }
 
-
+        return () => {
+            if (socket) {
+                socket.removeEventListener("message", handleDrawingMsg)
+            }
+        }
     }, [socket])
 
     const getCanvasPoint = (event: React.PointerEvent<HTMLCanvasElement>) => {
@@ -63,16 +76,8 @@ const Canvas = ({ sendPos, socket }: CanvasProps) => {
 
         if (event.button === 0) {
             isDrawing.current = true
-
-            if (contextRef.current) {
-                contextRef.current.beginPath()
-                contextRef.current.arc(x, y, 2, 0, Math.PI * 2)
-                contextRef.current.fillStyle = contextRef.current.strokeStyle
-                contextRef.current.fill()
-
-                sendPos(prevPosition.current, {x, y})
-            }
-
+            drawDot(x, y)
+            sendPos(prevPosition.current, {x, y})
             prevPosition.current = {x, y}
         }
     }
@@ -85,18 +90,10 @@ const Canvas = ({ sendPos, socket }: CanvasProps) => {
     const handleMove = (event: React.PointerEvent<HTMLCanvasElement>) => {
         const {x, y} = getCanvasPoint(event)
 
-        if (isDrawing.current) {
-
-            if (contextRef.current && prevPosition.current) {
-                contextRef.current.beginPath()
-                contextRef.current.moveTo(prevPosition.current.x, prevPosition.current.y)
-                contextRef.current.lineTo(x, y)
-                contextRef.current.stroke()
-
-                sendPos(prevPosition.current, {x, y})
-
-                prevPosition.current = {x, y}
-            }
+        if (isDrawing.current && prevPosition.current) {
+            drawLine(prevPosition.current, {x, y})
+            sendPos(prevPosition.current, {x, y})
+            prevPosition.current = {x, y}
         }
     }
 
