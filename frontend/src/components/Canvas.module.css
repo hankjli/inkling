@@ -1,4 +1,11 @@
 .canvas {
     border-style: solid;
+}
+
+.canDraw {
     cursor: url("../assets/brush_24dp_1F1F1F_FILL0_wght400_GRAD0_opsz24.svg") 2 22, crosshair;
+}
+
+.cannotDraw {
+    cursor: url("../assets/close_small_44dp_EA3323_FILL0_wght400_GRAD0_opsz24.svg") 2 22, crosshair;
 }
