@@ -7,7 +7,7 @@ const wss = new WebSocketServer({ port: config.PORT })
 console.log(`websocket server running on port ${config.PORT}`)
 
 let nextId = 1
-let selectedDrawer
+let selectedDrawer: number | null = null
 const players = new Map<WebSocket, number>()
 
 wss.on("connection", (socket) => {
@@ -32,6 +32,10 @@ wss.on("connection", (socket) => {
 
         // send positions to render drawing on all connected clients
         if (msg.type === "draw") {
+            const senderId = players.get(socket)
+            if (senderId !== selectedDrawer) {
+                return
+            }
             for (const client of wss.clients) {
                 if (client.readyState === WebSocket.OPEN && socket !== client) {
                     client.send(message.toString())

@@ -5,9 +5,10 @@ import styles from "./Canvas.module.css"
 type CanvasProps = {
     sendPos: (prev: Position | null, cur: Position) => void;
     socket: WebSocket | null;
+    canDraw: boolean;
 }
 
-const Canvas = ({ sendPos, socket }: CanvasProps) => {
+const Canvas = ({ sendPos, socket, canDraw }: CanvasProps) => {
 
     const isDrawing = useRef(false)
     const canvasRef = useRef<HTMLCanvasElement | null>(null)
@@ -55,7 +56,12 @@ const Canvas = ({ sendPos, socket }: CanvasProps) => {
 
     useEffect(() => {
         const handleDrawingMsg = (event: MessageEvent) => {
-            const data = JSON.parse(event.data) 
+            const data = JSON.parse(event.data)
+
+            if (data.type !== "draw") {
+                return
+            }
+
             console.log("position received")
                 if (!data.prev) {
                     drawDot(data.cur.x, data.cur.y)
@@ -86,7 +92,7 @@ const Canvas = ({ sendPos, socket }: CanvasProps) => {
     const handleDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
         const {x, y} = getCanvasPoint(event)
 
-        if (event.button === 0) {
+        if (event.button === 0 && canDraw) {
             isDrawing.current = true
             drawDot(x, y)
             sendPos(null, {x, y})
@@ -97,7 +103,7 @@ const Canvas = ({ sendPos, socket }: CanvasProps) => {
     const handleMove = (event: React.PointerEvent<HTMLCanvasElement>) => {
         const {x, y} = getCanvasPoint(event)
 
-        if (isDrawing.current && prevPosition.current) {
+        if (isDrawing.current && prevPosition.current && canDraw) {
             drawLine(prevPosition.current, {x, y})
             sendPos(prevPosition.current, {x, y})
             prevPosition.current = {x, y}
@@ -110,7 +116,7 @@ const Canvas = ({ sendPos, socket }: CanvasProps) => {
             <canvas 
                 width={500} 
                 height={500} 
-                className={styles.canvas} 
+                className={`${styles.canvas} ${canDraw ? styles.canDraw : styles.cannotDraw}`} 
                 onPointerDown={handleDown}
                 onPointerUp={handleUp}
                 onPointerLeave={handleUp}
