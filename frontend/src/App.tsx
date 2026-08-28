@@ -9,6 +9,8 @@ const App = () => {
   const [socket, setSocket] = useState<WebSocket | null>(null)
   const [playerId, setPlayerId] = useState<number | null>(null)
   const [drawerId, setDrawerId] = useState<number | null>(null)
+  const [endsAt, setEndsAt] = useState<number | null>(null)
+  const [timeLeft, setTimeLeft] = useState<number | null>(null)
 
   useEffect(() => {
     const newSocket = new WebSocket("ws://localhost:3003")
@@ -26,7 +28,15 @@ const App = () => {
       }
       if (data.type === "round started") {
         setDrawerId(data.drawerId)
-        console.log(`drawer id set to ${data.drawerId}`)
+        console.log("round started")
+        setEndsAt(data.endsAt)
+        setTimeLeft(Math.max(0, Math.ceil((data.endsAt - Date.now()) / 1000)))
+      }
+      if (data.type === "round ended") {
+        setDrawerId(null)
+        setEndsAt(null)
+        setTimeLeft(0)
+        console.log("round over")
       }
     })
 
@@ -35,6 +45,18 @@ const App = () => {
       setSocket(null)
     }
   }, [])
+
+  useEffect(() => {
+    if (endsAt) {
+      const intervalId = setInterval(() => {
+        setTimeLeft(Math.max(0, Math.ceil((endsAt - Date.now()) / 1000)))
+      }, 1000)
+
+      return () => {
+        clearInterval(intervalId)
+      }
+    }
+  }, [endsAt])
 
   const sendPos = (prev: Position | null, cur: Position) => {
     if (socket && socket.readyState === WebSocket.OPEN) {
@@ -55,6 +77,7 @@ const App = () => {
     <div>
       <h2>player {playerId}</h2>
       <h4>drawer id: {drawerId}</h4>
+      <h4>time left in round: {timeLeft}</h4>
       <div className={styles.app}>
         <Canvas canDraw={canDraw} socket={socket} sendPos={sendPos}/>
       </div>
