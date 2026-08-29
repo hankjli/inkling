@@ -11,6 +11,10 @@ const App = () => {
   const [drawerId, setDrawerId] = useState<number | null>(null)
   const [endsAt, setEndsAt] = useState<number | null>(null)
   const [timeLeft, setTimeLeft] = useState<number | null>(null)
+  const [prompt, setPrompt] = useState<string | null>(null)
+  const [guess, setGuess] = useState("")
+  const [guessedCorrectly, setGuessedCorrectly] = useState(false)
+  const [score, setScore] = useState(0)
 
   useEffect(() => {
     const newSocket = new WebSocket("ws://localhost:3003")
@@ -36,7 +40,15 @@ const App = () => {
         setDrawerId(null)
         setEndsAt(null)
         setTimeLeft(0)
+        setPrompt(null)
+        setGuessedCorrectly(false)
         console.log("round over")
+      }
+      if (data.type === "drawer prompt") {
+        setPrompt(data.prompt)
+      }
+      if (data.type === "correct guess") {
+        setGuessedCorrectly(true)
       }
     })
 
@@ -71,15 +83,39 @@ const App = () => {
     }
   }
 
+  const handleGuess = (event: React.SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault()
+
+    const guessMsg: ClientMessage = {
+      type: "player guess",
+      guess
+    }
+
+    socket?.send(JSON.stringify(guessMsg))
+
+    setGuess("")
+  }
+
+  const handleGuessChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setGuess(event.target.value)
+  }
+
   const canDraw = (playerId !== null) && (drawerId !== null) && (playerId === drawerId)
+  const canGuess = drawerId !== null && !canDraw && !guessedCorrectly
 
   return (
     <div>
       <h2>player {playerId}</h2>
       <h4>drawer id: {drawerId}</h4>
       <h4>time left in round: {timeLeft}</h4>
-      <div className={styles.app}>
+      <h5>points: </h5>
+      <div className={styles.game}>
+        <h3 style={{visibility: prompt ? "visible" : "hidden"}}>prompt: {prompt}</h3>
         <Canvas canDraw={canDraw} socket={socket} sendPos={sendPos}/>
+        <form style={{visibility: canGuess ? "visible" : "hidden"}} onSubmit={handleGuess}>
+          <input className={styles.guessBox} placeholder="Guess the prompt..." value={guess} onChange={handleGuessChange}></input>
+          <button type="submit">submit</button>
+        </form>
       </div>
       <button onClick={() => socket?.send(JSON.stringify({type: "start round"}))}>start round</button>
     </div>

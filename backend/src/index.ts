@@ -1,6 +1,7 @@
 import { WebSocketServer, WebSocket } from "ws";
 import config from "./config.ts"
 import type { ServerMessage } from "../../shared/message.ts"
+import wordBank from "./wordBank.ts";
 
 const wss = new WebSocketServer({ port: config.PORT })
 
@@ -9,9 +10,12 @@ console.log(`websocket server running on port ${config.PORT}`)
 let nextId = 1
 let selectedDrawer: number | null = null
 let roundInProgress = false
+let roundPrompt: string | undefined = undefined
 
-const roundDuration = 5_000
+const roundDuration = 10_000
 const players = new Map<WebSocket, number>()
+const guessedCorrectly = new Set<number>()
+const playerScores = new Map<WebSocket, number>()
 
 wss.on("connection", (socket) => {
     console.log("a new client connected")
@@ -31,6 +35,12 @@ wss.on("connection", (socket) => {
     })
 
     socket.on("message", (message) => {
+        const playerId = players.get(socket)
+
+        if (!playerId) {
+            return
+        }
+
         const msg = JSON.parse(message.toString())
 
         // send positions to render drawing on all connected clients
@@ -39,8 +49,8 @@ wss.on("connection", (socket) => {
                 console.log("round not started")
                 return
             }
-            const senderId = players.get(socket)
-            if (senderId !== selectedDrawer) {
+
+            if (playerId !== selectedDrawer) {
                 return
             }
             for (const client of wss.clients) {
@@ -60,9 +70,9 @@ wss.on("connection", (socket) => {
 
             console.log("starting round...")
             const randomId = [...players.values()][Math.floor(Math.random() * [...players.values()].length)]
-            console.log(`random id selected: ${randomId}`)
+            roundPrompt = wordBank[Math.floor(Math.random() * wordBank.length)]
 
-            if (randomId) {
+            if (randomId && roundPrompt) {
                 selectedDrawer = randomId
 
                 const startMsg: ServerMessage = {
@@ -71,17 +81,27 @@ wss.on("connection", (socket) => {
                     endsAt: Date.now() + roundDuration
                 }
 
+                const promptMsg: ServerMessage = {
+                    type: "drawer prompt",
+                    prompt: roundPrompt
+                }
+
                 roundInProgress = true
 
                 for (const client of wss.clients) {
                     if (client.readyState === WebSocket.OPEN) {
                         client.send(JSON.stringify(startMsg))
                     }
+                    if (players.get(client) === selectedDrawer) {
+                        client.send(JSON.stringify(promptMsg))
+                    }
                 }
 
                 setTimeout(() => {
                     roundInProgress = false
                     selectedDrawer = null
+
+                    guessedCorrectly.clear()
 
                     const endMsg: ServerMessage = {
                         type: "round ended"
@@ -97,6 +117,37 @@ wss.on("connection", (socket) => {
 
                 }, roundDuration)
 
+            }
+        }
+
+        // process player guess for prompt
+        if (msg.type === "player guess" && roundInProgress) {
+
+            if (playerId === selectedDrawer) {
+                return
+            }
+
+            if (guessedCorrectly.has(playerId)) {
+                return
+            }
+
+            if (msg.guess === roundPrompt) {
+                guessedCorrectly.add(playerId)
+                console.log(`player ${playerId} guessed the prompt!`)
+
+                const correctMsg: ServerMessage = {
+                    type: "correct guess"
+                }
+
+                socket.send(JSON.stringify(correctMsg))
+            } else {
+                console.log(`player ${playerId} guessed incorrectly`)
+
+                const incorrectMsg: ServerMessage = {
+                    type: "incorrect guess"
+                }
+
+                socket.send(JSON.stringify(incorrectMsg))
             }
         }
     })

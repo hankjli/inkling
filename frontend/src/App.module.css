@@ -1,4 +1,10 @@
-.app {
+.game {
     display: flex;
-    justify-content: center;
+    flex-direction: column;
+    align-items: center;
+}
+
+.guessBox {
+    width: 200px;
+    height: 45px;
 }

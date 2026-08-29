@@ -25,5 +25,23 @@ type RoundEndedMessage = {
     type: "round ended";
 }
 
-export type ClientMessage = DrawMessage | StartRoundMessage
-export type ServerMessage = ConnectionMessage | DrawMessage | RoundStartedMessage | RoundEndedMessage
+type DrawerPromptMessage = {
+    type: "drawer prompt";
+    prompt: string;
+}
+
+type PlayerGuessMessage = {
+    type: "player guess";
+    guess: string;
+}
+
+type CorrectGuessMessage = {
+    type: "correct guess";
+}
+
+type IncorrectGuessMessage = {
+    type: "incorrect guess"
+}
+
+export type ClientMessage = DrawMessage | StartRoundMessage | PlayerGuessMessage
+export type ServerMessage = ConnectionMessage | DrawMessage | RoundStartedMessage | RoundEndedMessage | DrawerPromptMessage | CorrectGuessMessage | IncorrectGuessMessage
