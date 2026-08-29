@@ -55,28 +55,30 @@ const Canvas = ({ sendPos, socket, canDraw }: CanvasProps) => {
     }, [])
 
     useEffect(() => {
-        const handleDrawingMsg = (event: MessageEvent) => {
+        const handleDrawingAndClear = (event: MessageEvent) => {
             const data = JSON.parse(event.data)
 
-            if (data.type !== "draw") {
-                return
-            }
-
-            console.log("position received")
+            if (data.type === "draw") {
+                console.log("position received")
                 if (!data.prev) {
                     drawDot(data.cur.x, data.cur.y)
                 } else {
                     drawLine(data.prev, data.cur)
                 }
+            } else if (data.type === "round ended") {
+                if (contextRef.current && canvasRef.current) {
+                    contextRef.current.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height)
+                }
+            }
         }
 
         if (socket) {
-            socket.addEventListener("message", handleDrawingMsg)
+            socket.addEventListener("message", handleDrawingAndClear)
         }
 
         return () => {
             if (socket) {
-                socket.removeEventListener("message", handleDrawingMsg)
+                socket.removeEventListener("message", handleDrawingAndClear)
             }
         }
     }, [socket])
