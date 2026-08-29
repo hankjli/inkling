@@ -37,12 +37,12 @@ type PlayerGuessMessage = {
 
 type CorrectGuessMessage = {
     type: "correct guess";
+    playerId: number;
+    score: number;
 }
 
 type IncorrectGuessMessage = {
     type: "incorrect guess";
-    playerId: number;
-    score: number;
 }
 
 export type ClientMessage = DrawMessage | StartRoundMessage | PlayerGuessMessage
