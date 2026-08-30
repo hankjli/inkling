@@ -45,5 +45,10 @@ type IncorrectGuessMessage = {
     type: "incorrect guess";
 }
 
+type LeaderBoardSnapshotMessage = {
+    type: "leaderboard snapshot",
+    leaderboard: [number, number][]
+}
+
 export type ClientMessage = DrawMessage | StartRoundMessage | PlayerGuessMessage
-export type ServerMessage = ConnectionMessage | DrawMessage | RoundStartedMessage | RoundEndedMessage | DrawerPromptMessage | CorrectGuessMessage | IncorrectGuessMessage
+export type ServerMessage = ConnectionMessage | DrawMessage | RoundStartedMessage | RoundEndedMessage | DrawerPromptMessage | CorrectGuessMessage | IncorrectGuessMessage | LeaderBoardSnapshotMessage
