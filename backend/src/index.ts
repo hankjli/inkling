@@ -11,11 +11,13 @@ let nextId = 1
 let selectedDrawer: number | null = null
 let roundInProgress = false
 let roundPrompt: string | undefined = undefined
+let endsAt: number | null = null
 
 const roundDuration = 10_000
 const players = new Map<WebSocket, number>()
 const guessedCorrectly = new Set<number>()
-const playerScores = new Map<WebSocket, number>()
+const playerScores = new Map<number, number>()
+const maxPoints = 1000
 
 wss.on("connection", (socket) => {
     console.log("a new client connected")
@@ -28,16 +30,52 @@ wss.on("connection", (socket) => {
 
     socket.send(JSON.stringify(connectMsg))
     players.set(socket, playerId)
+    playerScores.set(playerId, 0)
+
+    const leaderboard = [...playerScores.entries()].sort(([, scoreA], [, scoreB]) => scoreB - scoreA)
+
+    const leaderboardSnapshot: ServerMessage = {
+        type: "leaderboard snapshot",
+        leaderboard
+    }
+
+    for (const client of wss.clients) {
+        if (client.readyState === WebSocket.OPEN) {
+            client.send(JSON.stringify(leaderboardSnapshot))
+        }
+    }
 
     socket.on("close", () => {
         console.log("a client has disconnected")
+        const playerId = players.get(socket)
+        if (!playerId) {
+            return
+        }
+
         players.delete(socket)
+        playerScores.delete(playerId)
+
+        const leaderboardSnapshot: ServerMessage = {
+            type: "leaderboard snapshot",
+            leaderboard: [...playerScores.entries()].sort(([, scoreA], [, scoreB]) => scoreB - scoreA)
+        }
+
+        for (const client of wss.clients) {
+            if (client.readyState === WebSocket.OPEN) {
+                client.send(JSON.stringify(leaderboardSnapshot))
+            }
+        }
+        
     })
 
     socket.on("message", (message) => {
         const playerId = players.get(socket)
-
         if (!playerId) {
+            return
+        }
+
+        const curScore = playerScores.get(playerId)
+        if (curScore === undefined) {
             return
         }
 
@@ -71,6 +109,7 @@ wss.on("connection", (socket) => {
             console.log("starting round...")
             const randomId = [...players.values()][Math.floor(Math.random() * [...players.values()].length)]
             roundPrompt = wordBank[Math.floor(Math.random() * wordBank.length)]
+            endsAt = Date.now() + roundDuration
 
             if (randomId && roundPrompt) {
                 selectedDrawer = randomId
@@ -78,7 +117,7 @@ wss.on("connection", (socket) => {
                 const startMsg: ServerMessage = {
                     type: "round started",
                     drawerId: randomId,
-                    endsAt: Date.now() + roundDuration
+                    endsAt
                 }
 
                 const promptMsg: ServerMessage = {
@@ -121,7 +160,7 @@ wss.on("connection", (socket) => {
         }
 
         // process player guess for prompt
-        if (msg.type === "player guess" && roundInProgress) {
+        if (msg.type === "player guess" && roundInProgress && endsAt) {
 
             if (playerId === selectedDrawer) {
                 return
@@ -135,11 +174,31 @@ wss.on("connection", (socket) => {
                 guessedCorrectly.add(playerId)
                 console.log(`player ${playerId} guessed the prompt!`)
 
+                const remainingTime = Math.max(0, endsAt - Date.now())
+                const remainingRatio = remainingTime / roundDuration
+                const pointsEarned = 100 * Math.ceil(remainingRatio * 10)
+                const newScore = curScore + pointsEarned
+
+                playerScores.set(playerId, newScore)
                 const correctMsg: ServerMessage = {
-                    type: "correct guess"
+                    type: "correct guess",
+                }
+
+                const leaderboard = [...playerScores.entries()].sort(([, scoreA], [, scoreB]) => scoreB - scoreA)
+                const leaderboardSnapshot: ServerMessage = {
+                    type: "leaderboard snapshot",
+                    leaderboard
+                }
+
+                for (const client of wss.clients) {
+                    if (client.readyState === WebSocket.OPEN) {
+                        client.send(JSON.stringify(leaderboardSnapshot))
+                    }
                 }
 
                 socket.send(JSON.stringify(correctMsg))
+
+
             } else {
                 console.log(`player ${playerId} guessed incorrectly`)
 

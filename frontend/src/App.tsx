@@ -14,7 +14,7 @@ const App = () => {
   const [prompt, setPrompt] = useState<string | null>(null)
   const [guess, setGuess] = useState("")
   const [guessedCorrectly, setGuessedCorrectly] = useState(false)
-  const [score, setScore] = useState(0)
+  const [leaderboard, setLeaderboard] = useState<[number, number][] | null>(null)
 
   useEffect(() => {
     const newSocket = new WebSocket("ws://localhost:3003")
@@ -49,6 +49,9 @@ const App = () => {
       }
       if (data.type === "correct guess") {
         setGuessedCorrectly(true)
+      }
+      if (data.type === "leaderboard snapshot") {
+        setLeaderboard(data.leaderboard)
       }
     })
 
@@ -102,13 +105,16 @@ const App = () => {
 
   const canDraw = (playerId !== null) && (drawerId !== null) && (playerId === drawerId)
   const canGuess = drawerId !== null && !canDraw && !guessedCorrectly
+  // const leaderboard = [...playerScores.entries()].sort(([, scoreA], [, scoreB]) => scoreB - scoreA)
 
   return (
     <div>
       <h2>player {playerId}</h2>
       <h4>drawer id: {drawerId}</h4>
       <h4>time left in round: {timeLeft}</h4>
-      <h5>points: </h5>
+      <div>
+        {leaderboard?.map((player) => <div key={player[0]}>player {player[0]}: {player[1]} points</div>)}
+      </div>
       <div className={styles.game}>
         <h3 style={{visibility: prompt ? "visible" : "hidden"}}>prompt: {prompt}</h3>
         <Canvas canDraw={canDraw} socket={socket} sendPos={sendPos}/>
