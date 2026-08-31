@@ -11,6 +11,10 @@ type ConnectionMessage = {
     playerId: number;
 }
 
+type StartGameMessage = {
+    type: "start game"
+}
+
 type RoundStartedMessage = {
     type: "round started";
     drawerId: number;
@@ -44,5 +48,5 @@ type LeaderBoardSnapshotMessage = {
     leaderboard: [number, number][]
 }
 
-export type ClientMessage = DrawMessage | PlayerGuessMessage
+export type ClientMessage = DrawMessage | StartGameMessage | PlayerGuessMessage
 export type ServerMessage = ConnectionMessage | DrawMessage | RoundStartedMessage | RoundEndedMessage | DrawerPromptMessage | CorrectGuessMessage | IncorrectGuessMessage | LeaderBoardSnapshotMessage
