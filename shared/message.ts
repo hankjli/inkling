@@ -48,5 +48,9 @@ type LeaderBoardSnapshotMessage = {
     leaderboard: [number, number][]
 }
 
+type GameEndedMessage = {
+    type: "game ended"
+}
+
 export type ClientMessage = DrawMessage | StartGameMessage | PlayerGuessMessage
-export type ServerMessage = ConnectionMessage | DrawMessage | RoundStartedMessage | RoundEndedMessage | DrawerPromptMessage | CorrectGuessMessage | IncorrectGuessMessage | LeaderBoardSnapshotMessage
+export type ServerMessage = ConnectionMessage | DrawMessage | RoundStartedMessage | RoundEndedMessage | DrawerPromptMessage | CorrectGuessMessage | IncorrectGuessMessage | LeaderBoardSnapshotMessage | GameEndedMessage | StartGameMessage
