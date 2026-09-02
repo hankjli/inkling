@@ -2,6 +2,7 @@ import { WebSocketServer, WebSocket } from "ws";
 import config from "./config.ts"
 import type { ServerMessage } from "../../shared/message.ts"
 import wordBank from "./wordBank.ts";
+import { start } from "node:repl";
 
 const wss = new WebSocketServer({ port: config.PORT })
 
@@ -9,15 +10,91 @@ console.log(`websocket server running on port ${config.PORT}`)
 
 let nextId = 1
 let selectedDrawer: number | null = null
-let roundInProgress = false
+let gameInProgress = false
 let roundPrompt: string | undefined = undefined
 let endsAt: number | null = null
+let bufferEndsAt: number | null = null
 
-const roundDuration = 10_000
+const roundDuration = 5_000
 const players = new Map<WebSocket, number>()
 const guessedCorrectly = new Set<number>()
 const playerScores = new Map<number, number>()
+const alreadyDrawn = new Set<number>()
 const maxPoints = 1000
+
+const startNextRound = () => {
+    const potentialDrawers = [...players.values()].filter((id) => !alreadyDrawn.has(id))
+
+    if (potentialDrawers.length === 0) {
+        console.log("game is over")
+        endsAt = null
+        gameInProgress = false
+        alreadyDrawn.clear()
+        return
+    }
+
+    console.log("starting round...")
+    const randomId = potentialDrawers[Math.floor(Math.random() * potentialDrawers.length)]
+    roundPrompt = wordBank[Math.floor(Math.random() * wordBank.length)]
+    endsAt = Date.now() + roundDuration
+    
+    if (randomId && roundPrompt) {
+        alreadyDrawn.add(randomId)
+        selectedDrawer = randomId
+
+        const startMsg: ServerMessage = {
+            type: "round started",
+            drawerId: randomId,
+            endsAt
+        }
+
+        const promptMsg: ServerMessage = {
+            type: "drawer prompt",
+            prompt: roundPrompt
+        }
+
+        for (const client of wss.clients) {
+            if (client.readyState === WebSocket.OPEN) {
+                client.send(JSON.stringify(startMsg))
+            }
+            if (players.get(client) === selectedDrawer) {
+                client.send(JSON.stringify(promptMsg))
+            }
+        }
+
+        setTimeout(() => {
+            selectedDrawer = null
+            endsAt = null
+
+            guessedCorrectly.clear()
+            let endMsg: ServerMessage;
+            if (potentialDrawers.length > 1) {
+                endMsg = {
+                    type: "round ended"
+                }
+            } else if (potentialDrawers.length === 1) {
+                endMsg = {
+                    type: "game ended"
+                }
+            } else {
+                return
+            }
+
+            for (const client of wss.clients) {
+                if (client.readyState === WebSocket.OPEN) {
+                    client.send(JSON.stringify(endMsg))
+                }
+            }
+
+            console.log("round over")
+            setTimeout(() => {
+                startNextRound()
+            }, 3000)
+        }, roundDuration)
+
+    }
+
+}
 
 wss.on("connection", (socket) => {
     console.log("a new client connected")
@@ -83,7 +160,7 @@ wss.on("connection", (socket) => {
 
         // send positions to render drawing on all connected clients
         if (msg.type === "draw") {
-            if (!roundInProgress) {
+            if (!gameInProgress) {
                 console.log("round not started")
                 return
             }
@@ -98,69 +175,30 @@ wss.on("connection", (socket) => {
             }
         }
 
-        // select random id for drawer, send drawerId to all connected clients
-        // set end time for round
-        if (msg.type === "start round") {
-            if (roundInProgress) {
-                console.log("round already in progress")
+        // handle game start
+        if (msg.type === "start game") {
+            if (gameInProgress) {
+                console.log("game already in progress")
                 return
             }
 
-            console.log("starting round...")
-            const randomId = [...players.values()][Math.floor(Math.random() * [...players.values()].length)]
-            roundPrompt = wordBank[Math.floor(Math.random() * wordBank.length)]
-            endsAt = Date.now() + roundDuration
-
-            if (randomId && roundPrompt) {
-                selectedDrawer = randomId
-
-                const startMsg: ServerMessage = {
-                    type: "round started",
-                    drawerId: randomId,
-                    endsAt
-                }
-
-                const promptMsg: ServerMessage = {
-                    type: "drawer prompt",
-                    prompt: roundPrompt
-                }
-
-                roundInProgress = true
-
-                for (const client of wss.clients) {
-                    if (client.readyState === WebSocket.OPEN) {
-                        client.send(JSON.stringify(startMsg))
-                    }
-                    if (players.get(client) === selectedDrawer) {
-                        client.send(JSON.stringify(promptMsg))
-                    }
-                }
-
-                setTimeout(() => {
-                    roundInProgress = false
-                    selectedDrawer = null
-
-                    guessedCorrectly.clear()
-
-                    const endMsg: ServerMessage = {
-                        type: "round ended"
-                    }
-
-                    for (const client of wss.clients) {
-                        if (client.readyState === WebSocket.OPEN) {
-                            client.send(JSON.stringify(endMsg))
-                        }
-                    }
-
-                    console.log("round over")
-
-                }, roundDuration)
-
+            const startMsg: ServerMessage = {
+                type: "start game"
             }
+
+            for (const client of wss.clients) {
+                if (client.readyState === WebSocket.OPEN) {
+                    client.send(JSON.stringify(startMsg))
+                }
+            }
+
+            gameInProgress = true
+
+            startNextRound()
         }
 
         // process player guess for prompt
-        if (msg.type === "player guess" && roundInProgress && endsAt) {
+        if (msg.type === "player guess" && gameInProgress && endsAt) {
 
             if (playerId === selectedDrawer) {
                 return

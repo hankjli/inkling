@@ -65,7 +65,11 @@ const Canvas = ({ sendPos, socket, canDraw }: CanvasProps) => {
                 } else {
                     drawLine(data.prev, data.cur)
                 }
-            } else if (data.type === "round ended") {
+            } else if (data.type === "round started") {
+                if (contextRef.current && canvasRef.current) {
+                    contextRef.current.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height)
+                }
+            } else if (data.type === "start game") {
                 if (contextRef.current && canvasRef.current) {
                     contextRef.current.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height)
                 }

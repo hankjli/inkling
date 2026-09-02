@@ -36,12 +36,13 @@ const App = () => {
         setEndsAt(data.endsAt)
         setTimeLeft(Math.max(0, Math.ceil((data.endsAt - Date.now()) / 1000)))
       }
-      if (data.type === "round ended") {
+      if (data.type === "round ended" || data.type === "game ended") {
         setDrawerId(null)
         setEndsAt(null)
         setTimeLeft(0)
         setPrompt(null)
         setGuessedCorrectly(false)
+        setGuess("")
         console.log("round over")
       }
       if (data.type === "drawer prompt") {
@@ -123,7 +124,7 @@ const App = () => {
           <button type="submit">submit</button>
         </form>
       </div>
-      <button onClick={() => socket?.send(JSON.stringify({type: "start round"}))}>start round</button>
+      <button onClick={() => socket?.send(JSON.stringify({type: "start game"}))}>start game</button>
     </div>
   )
 }
