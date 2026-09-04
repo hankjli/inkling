@@ -18,7 +18,7 @@ let bufferEndsAt: number | null = null
 const roundDuration = 5_000
 const players = new Map<WebSocket, number>()
 const guessedCorrectly = new Set<number>()
-const playerScores = new Map<number, number>()
+const playerScores = new Map<number, number>() // id to score
 const alreadyDrawn = new Set<number>()
 const maxPoints = 1000
 
@@ -73,8 +73,23 @@ const startNextRound = () => {
                     type: "round ended"
                 }
             } else if (potentialDrawers.length === 1) {
+                let largestScore = -1
+                let winners = new Set<number>()
+                for (const [id, score] of playerScores) {
+                    if (score > largestScore) {
+                        largestScore = score
+
+                        winners.clear()
+                        winners.add(id)
+                    } else if (score === largestScore) {
+                        winners.add(id)
+                    }
+                }
+
                 endMsg = {
-                    type: "game ended"
+                    type: "game ended",
+                    winners: [...winners],
+                    winnerScore: largestScore,
                 }
             } else {
                 return

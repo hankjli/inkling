@@ -36,7 +36,7 @@ const App = () => {
         setEndsAt(data.endsAt)
         setTimeLeft(Math.max(0, Math.ceil((data.endsAt - Date.now()) / 1000)))
       }
-      if (data.type === "round ended" || data.type === "game ended") {
+      if (data.type === "round ended") {
         setDrawerId(null)
         setEndsAt(null)
         setTimeLeft(0)
@@ -44,6 +44,20 @@ const App = () => {
         setGuessedCorrectly(false)
         setGuess("")
         console.log("round over")
+      }
+      if (data.type === "game ended") {
+        setDrawerId(null)
+        setEndsAt(null)
+        setTimeLeft(0)
+        setPrompt(null)
+        setGuessedCorrectly(false)
+        setGuess("")
+        console.log("game over")
+        if (data.winners.length === 1) {
+          console.log(`winner: player ${data.winners[0]} with a score of ${data.winnerScore}`)
+        } else {
+          console.log("there was a tie")
+        }
       }
       if (data.type === "drawer prompt") {
         setPrompt(data.prompt)
