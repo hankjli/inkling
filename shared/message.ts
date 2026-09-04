@@ -49,7 +49,9 @@ type LeaderBoardSnapshotMessage = {
 }
 
 type GameEndedMessage = {
-    type: "game ended"
+    type: "game ended";
+    winners: number[]
+    winnerScore: number;
 }
 
 export type ClientMessage = DrawMessage | StartGameMessage | PlayerGuessMessage
