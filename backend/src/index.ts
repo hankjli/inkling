@@ -206,6 +206,14 @@ wss.on("connection", (socket) => {
                 return
             }
 
+            // reset leaderboard for new game
+            playerScores.forEach((_, key) => playerScores.set(key, 0))
+            const leaderboard = [...playerScores.entries()]
+
+            const leaderboardSnapshot: ServerMessage = {
+                type: "leaderboard snapshot",
+                leaderboard
+            }
             const startMsg: ServerMessage = {
                 type: "start game"
             }
@@ -213,6 +221,7 @@ wss.on("connection", (socket) => {
             for (const client of wss.clients) {
                 if (client.readyState === WebSocket.OPEN) {
                     client.send(JSON.stringify(startMsg))
+                    client.send(JSON.stringify(leaderboardSnapshot))
                 }
             }
 
