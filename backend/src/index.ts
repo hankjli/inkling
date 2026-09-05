@@ -158,8 +158,10 @@ wss.on("connection", (socket) => {
 
         players.delete(socket)
         playerScores.delete(playerId)
+        guessedCorrectly.delete(playerId)
+        
 
-        if (gameInProgress && (playerId === selectedDrawer || players.size < 2)) {
+        if (gameInProgress && (playerId === selectedDrawer || players.size < 2 || guessedCorrectly.size === players.size - 1)) {
             if (roundTimeoutId) {
                 clearTimeout(roundTimeoutId)
                 roundTimeoutId = null
