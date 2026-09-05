@@ -15,6 +15,7 @@ let roundPrompt: string | undefined = undefined
 let endsAt: number | null = null
 let bufferEndsAt: number | null = null
 let roundTimeoutId: ReturnType<typeof setTimeout> | null = null
+let nextRoundTimeoutId: ReturnType<typeof setTimeout> | null = null
 
 const roundDuration = 10_000
 const players = new Map<WebSocket, number>()
@@ -76,10 +77,11 @@ const endRound = () => {
 
     console.log("round is over")
 
-    setTimeout(startNextRound, 3000)
+    nextRoundTimeoutId = setTimeout(startNextRound, 3000)
 }
 
 const startNextRound = () => {
+    nextRoundTimeoutId = null
     const potentialDrawers = [...players.values()].filter((id) => !alreadyDrawn.has(id))
 
     if (potentialDrawers.length === 0) {
@@ -161,12 +163,25 @@ wss.on("connection", (socket) => {
         guessedCorrectly.delete(playerId)
         
 
-        if (gameInProgress && (playerId === selectedDrawer || players.size < 2 || guessedCorrectly.size === players.size - 1)) {
-            if (roundTimeoutId) {
-                clearTimeout(roundTimeoutId)
-                roundTimeoutId = null
+        if (gameInProgress) {
+            if (players.size < 2) {
+                if (nextRoundTimeoutId) {
+                    clearTimeout(nextRoundTimeoutId)
+                    nextRoundTimeoutId = null
+                }
+                if (roundTimeoutId) {
+                    clearTimeout(roundTimeoutId)
+                    roundTimeoutId = null
+                }
                 endRound()
+            } else if (playerId === selectedDrawer || guessedCorrectly.size === players.size - 1) {
+                if (roundTimeoutId) {
+                    clearTimeout(roundTimeoutId)
+                    roundTimeoutId = null
+                    endRound()
+                }
             }
+
         }
 
         const leaderboardSnapshot: ServerMessage = {
