@@ -24,15 +24,17 @@ const alreadyDrawn = new Set<number>()
 const maxPoints = 1000
 
 const endRound = () => {
+    roundTimeoutId = null
     selectedDrawer = null
     endsAt = null
     const remainingDrawers = [...players.values()].filter((id) => !alreadyDrawn.has(id))
     const isFinalRound = remainingDrawers.length === 0
+    const haveEnoughPlayers = players.size >= 2
 
     guessedCorrectly.clear()
-    let endMsg: ServerMessage;
+    let endMsg: ServerMessage | null = null
 
-    if (!isFinalRound) {
+    if (!isFinalRound && haveEnoughPlayers) {
         endMsg = {
             type: "round ended"
         }
@@ -57,12 +59,14 @@ const endRound = () => {
         }
     }
 
+    console.log(endMsg)
+
     for (const client of wss.clients) {
         if (client.readyState === WebSocket.OPEN) {
             client.send(JSON.stringify(endMsg))
         }
     }
-    if (isFinalRound) {
+    if (isFinalRound || !haveEnoughPlayers) {
         console.log("game is over")
         endsAt = null
         gameInProgress = false
@@ -155,6 +159,14 @@ wss.on("connection", (socket) => {
         players.delete(socket)
         playerScores.delete(playerId)
 
+        if (playerId === selectedDrawer) {
+            if (roundTimeoutId) {
+                clearTimeout(roundTimeoutId)
+                roundTimeoutId = null
+                endRound()
+            }
+        }
+
         const leaderboardSnapshot: ServerMessage = {
             type: "leaderboard snapshot",
             leaderboard: [...playerScores.entries()].sort(([, scoreA], [, scoreB]) => scoreB - scoreA)
@@ -202,6 +214,11 @@ wss.on("connection", (socket) => {
         if (msg.type === "start game") {
             if (gameInProgress) {
                 console.log("game already in progress")
+                return
+            }
+
+            if (players.size < 2) {
+                console.log("need at least 2 players to start game")
                 return
             }
 
