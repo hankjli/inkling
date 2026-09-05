@@ -65,6 +65,7 @@ const startNextRound = () => {
         setTimeout(() => {
             selectedDrawer = null
             endsAt = null
+            const isFinalRound = potentialDrawers.length === 1
 
             guessedCorrectly.clear()
             let endMsg: ServerMessage;
@@ -72,7 +73,7 @@ const startNextRound = () => {
                 endMsg = {
                     type: "round ended"
                 }
-            } else if (potentialDrawers.length === 1) {
+            } else if (isFinalRound) {
                 let largestScore = -1
                 let winners = new Set<number>()
                 for (const [id, score] of playerScores) {
@@ -99,6 +100,14 @@ const startNextRound = () => {
                 if (client.readyState === WebSocket.OPEN) {
                     client.send(JSON.stringify(endMsg))
                 }
+            }
+
+            if (isFinalRound) {
+                console.log("game is over")
+                endsAt = null
+                gameInProgress = false
+                alreadyDrawn.clear()
+                return
             }
 
             console.log("round over")

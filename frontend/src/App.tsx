@@ -15,6 +15,7 @@ const App = () => {
   const [guess, setGuess] = useState("")
   const [guessedCorrectly, setGuessedCorrectly] = useState(false)
   const [leaderboard, setLeaderboard] = useState<[number, number][] | null>(null)
+  const [inProgress, setInProgress] = useState(false)
 
   useEffect(() => {
     const newSocket = new WebSocket("ws://localhost:3003")
@@ -46,6 +47,7 @@ const App = () => {
         console.log("round over")
       }
       if (data.type === "game ended") {
+        setInProgress(false)
         setDrawerId(null)
         setEndsAt(null)
         setTimeLeft(0)
@@ -67,6 +69,9 @@ const App = () => {
       }
       if (data.type === "leaderboard snapshot") {
         setLeaderboard(data.leaderboard)
+      }
+      if (data.type === "start game") {
+        setInProgress(true)
       }
     })
 
@@ -118,6 +123,10 @@ const App = () => {
     setGuess(event.target.value)
   }
 
+  const handleGameStart = () => {
+    socket?.send(JSON.stringify({type: "start game"}))
+  }
+
   const canDraw = (playerId !== null) && (drawerId !== null) && (playerId === drawerId)
   const canGuess = drawerId !== null && !canDraw && !guessedCorrectly
   // const leaderboard = [...playerScores.entries()].sort(([, scoreA], [, scoreB]) => scoreB - scoreA)
@@ -138,7 +147,7 @@ const App = () => {
           <button type="submit">submit</button>
         </form>
       </div>
-      <button onClick={() => socket?.send(JSON.stringify({type: "start game"}))}>start game</button>
+      <button style={{visibility: inProgress ? "hidden" : "visible"}} onClick={handleGameStart}>start game</button>
     </div>
   )
 }
