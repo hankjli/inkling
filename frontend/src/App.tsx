@@ -17,6 +17,7 @@ const App = () => {
   const [leaderboard, setLeaderboard] = useState<[number, number][] | null>(null)
   const [inProgress, setInProgress] = useState(false)
   const [brushColor, setBrushColor] = useState("#000000")
+  const [brushSize, setBrushSize] = useState(4)
 
   useEffect(() => {
     const newSocket = new WebSocket("ws://localhost:3003")
@@ -103,7 +104,8 @@ const App = () => {
         type: "draw",
         prev,
         cur,
-        brushColor
+        brushColor,
+        brushSize
       }
 
       socket.send(JSON.stringify(message))
@@ -135,6 +137,10 @@ const App = () => {
     setBrushColor(event.target.value)
   }
 
+  const handleSizeChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setBrushSize(Number(event.target.value))
+  }
+
   const canDraw = (playerId !== null) && (drawerId !== null) && (playerId === drawerId)
   const canGuess = drawerId !== null && !canDraw && !guessedCorrectly
   // const leaderboard = [...playerScores.entries()].sort(([, scoreA], [, scoreB]) => scoreB - scoreA)
@@ -148,9 +154,13 @@ const App = () => {
         {leaderboard?.map((player) => <div key={player[0]}>player {player[0]}: {player[1]} points</div>)}
       </div>
       <div className={styles.game}>
+
         <h3 style={{visibility: prompt ? "visible" : "hidden"}}>prompt: {prompt}</h3>
-        <Canvas canDraw={canDraw} socket={socket} sendPos={sendPos} brushColor={brushColor} />
-        <input style={{visibility: canDraw ? "visible" : "hidden"}} type="color" onChange={handleColorChange} ></input>
+
+        <Canvas canDraw={canDraw} socket={socket} sendPos={sendPos} brushColor={brushColor} brushSize={brushSize} />
+        <input style={{visibility: canDraw ? "visible" : "hidden"}} type="color" value={brushColor} onChange={handleColorChange} ></input>
+        <input style={{visibility: canDraw ? "visible" : "hidden"}} type="range" min="1" max="20" value={brushSize} onChange={handleSizeChange} ></input>
+
         <form style={{visibility: canGuess ? "visible" : "hidden"}} onSubmit={handleGuess}>
           <input className={styles.guessBox} placeholder="Guess the prompt..." value={guess} onChange={handleGuessChange}></input>
           <button type="submit">submit</button>
@@ -158,6 +168,7 @@ const App = () => {
       </div>
       <button style={{visibility: inProgress ? "hidden" : "visible"}} onClick={handleGameStart}>start game</button>
       <div>{brushColor}</div>
+      <div>{brushSize}</div>
     </div>
   )
 }

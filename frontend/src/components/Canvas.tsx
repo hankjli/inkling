@@ -7,9 +7,10 @@ type CanvasProps = {
     socket: WebSocket | null;
     canDraw: boolean;
     brushColor: string;
+    brushSize: number;
 }
 
-const Canvas = ({ sendPos, socket, canDraw, brushColor }: CanvasProps) => {
+const Canvas = ({ sendPos, socket, canDraw, brushColor, brushSize }: CanvasProps) => {
     console.log(brushColor)
 
     const isDrawing = useRef(false)
@@ -19,8 +20,9 @@ const Canvas = ({ sendPos, socket, canDraw, brushColor }: CanvasProps) => {
 
     const drawDot = (x: number, y:number) => {
         if (contextRef.current) {
+            const radius = contextRef.current.lineWidth / 2
             contextRef.current.beginPath()
-            contextRef.current.arc(x, y, 2, 0, Math.PI * 2)
+            contextRef.current.arc(x, y, radius, 0, Math.PI * 2)
             contextRef.current.fillStyle = contextRef.current.strokeStyle
             contextRef.current.fill()
         }
@@ -44,7 +46,9 @@ const Canvas = ({ sendPos, socket, canDraw, brushColor }: CanvasProps) => {
         if (canvasRef.current) {
             contextRef.current = canvasRef.current.getContext("2d")
             if (contextRef.current) {
-                contextRef.current.lineWidth = 4
+                contextRef.current.lineCap = "round"
+                contextRef.current.lineJoin = "round"
+                contextRef.current.lineWidth = brushSize
                 contextRef.current.strokeStyle = brushColor
             }
         }
@@ -55,7 +59,7 @@ const Canvas = ({ sendPos, socket, canDraw, brushColor }: CanvasProps) => {
             window.removeEventListener("blur", handleUp)
         }
 
-    }, [brushColor])
+    }, [brushColor, brushSize])
 
     useEffect(() => {
         const handleDrawingAndClear = (event: MessageEvent) => {
@@ -65,6 +69,7 @@ const Canvas = ({ sendPos, socket, canDraw, brushColor }: CanvasProps) => {
                 console.log("position received")
                 if (contextRef.current) {
                     contextRef.current.strokeStyle = data.brushColor
+                    contextRef.current.lineWidth = data.brushSize
                 }
                 if (!data.prev) {
                     drawDot(data.cur.x, data.cur.y)
