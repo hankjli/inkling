@@ -102,7 +102,8 @@ const App = () => {
       const message: ClientMessage = {
         type: "draw",
         prev,
-        cur
+        cur,
+        brushColor
       }
 
       socket.send(JSON.stringify(message))
@@ -149,7 +150,7 @@ const App = () => {
       <div className={styles.game}>
         <h3 style={{visibility: prompt ? "visible" : "hidden"}}>prompt: {prompt}</h3>
         <Canvas canDraw={canDraw} socket={socket} sendPos={sendPos} brushColor={brushColor} />
-        <input type="color" onChange={handleColorChange} ></input>
+        <input style={{visibility: canDraw ? "visible" : "hidden"}} type="color" onChange={handleColorChange} ></input>
         <form style={{visibility: canGuess ? "visible" : "hidden"}} onSubmit={handleGuess}>
           <input className={styles.guessBox} placeholder="Guess the prompt..." value={guess} onChange={handleGuessChange}></input>
           <button type="submit">submit</button>

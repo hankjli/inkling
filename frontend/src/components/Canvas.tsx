@@ -63,6 +63,9 @@ const Canvas = ({ sendPos, socket, canDraw, brushColor }: CanvasProps) => {
 
             if (data.type === "draw") {
                 console.log("position received")
+                if (contextRef.current) {
+                    contextRef.current.strokeStyle = data.brushColor
+                }
                 if (!data.prev) {
                     drawDot(data.cur.x, data.cur.y)
                 } else {
