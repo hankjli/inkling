@@ -14,13 +14,66 @@ let gameInProgress = false
 let roundPrompt: string | undefined = undefined
 let endsAt: number | null = null
 let bufferEndsAt: number | null = null
+let roundTimeoutId: ReturnType<typeof setTimeout> | null = null
 
-const roundDuration = 5_000
+const roundDuration = 10_000
 const players = new Map<WebSocket, number>()
 const guessedCorrectly = new Set<number>()
 const playerScores = new Map<number, number>() // id to score
 const alreadyDrawn = new Set<number>()
 const maxPoints = 1000
+
+const endRound = () => {
+    selectedDrawer = null
+    endsAt = null
+    const remainingDrawers = [...players.values()].filter((id) => !alreadyDrawn.has(id))
+    const isFinalRound = remainingDrawers.length === 0
+
+    guessedCorrectly.clear()
+    let endMsg: ServerMessage;
+
+    if (!isFinalRound) {
+        endMsg = {
+            type: "round ended"
+        }
+    } else {
+        let largestScore = -1
+        let winners = new Set<number>()
+        for (const [id, score] of playerScores) {
+            if (score > largestScore) {
+                largestScore = score
+
+                winners.clear()
+                winners.add(id)
+            } else if (score === largestScore) {
+                winners.add(id)
+            }
+        }
+
+        endMsg = {
+            type: "game ended",
+            winners: [...winners],
+            winnerScore: largestScore,
+        }
+    }
+
+    for (const client of wss.clients) {
+        if (client.readyState === WebSocket.OPEN) {
+            client.send(JSON.stringify(endMsg))
+        }
+    }
+    if (isFinalRound) {
+        console.log("game is over")
+        endsAt = null
+        gameInProgress = false
+        alreadyDrawn.clear()
+        return
+    }
+
+    console.log("round is over")
+
+    setTimeout(startNextRound, 3000)
+}
 
 const startNextRound = () => {
     const potentialDrawers = [...players.values()].filter((id) => !alreadyDrawn.has(id))
@@ -62,62 +115,8 @@ const startNextRound = () => {
             }
         }
 
-        setTimeout(() => {
-            selectedDrawer = null
-            endsAt = null
-            const isFinalRound = potentialDrawers.length === 1
-
-            guessedCorrectly.clear()
-            let endMsg: ServerMessage;
-            if (potentialDrawers.length > 1) {
-                endMsg = {
-                    type: "round ended"
-                }
-            } else if (isFinalRound) {
-                let largestScore = -1
-                let winners = new Set<number>()
-                for (const [id, score] of playerScores) {
-                    if (score > largestScore) {
-                        largestScore = score
-
-                        winners.clear()
-                        winners.add(id)
-                    } else if (score === largestScore) {
-                        winners.add(id)
-                    }
-                }
-
-                endMsg = {
-                    type: "game ended",
-                    winners: [...winners],
-                    winnerScore: largestScore,
-                }
-            } else {
-                return
-            }
-
-            for (const client of wss.clients) {
-                if (client.readyState === WebSocket.OPEN) {
-                    client.send(JSON.stringify(endMsg))
-                }
-            }
-
-            if (isFinalRound) {
-                console.log("game is over")
-                endsAt = null
-                gameInProgress = false
-                alreadyDrawn.clear()
-                return
-            }
-
-            console.log("round over")
-            setTimeout(() => {
-                startNextRound()
-            }, 3000)
-        }, roundDuration)
-
+        roundTimeoutId = setTimeout(endRound, roundDuration)
     }
-
 }
 
 wss.on("connection", (socket) => {
@@ -269,7 +268,15 @@ wss.on("connection", (socket) => {
 
                 socket.send(JSON.stringify(correctMsg))
 
-
+                if (guessedCorrectly.size === players.size - 1) {
+                    // subtract 1 to disregard the selected drawer
+                    console.log("all players already guessed")
+                    if (roundTimeoutId) {
+                        clearTimeout(roundTimeoutId)
+                        roundTimeoutId = null
+                        endRound()
+                    }
+                }
             } else {
                 console.log(`player ${playerId} guessed incorrectly`)
 
