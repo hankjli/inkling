@@ -5,6 +5,7 @@ type DrawMessage = {
     prev: Position | null;
     cur: Position;
     brushColor: string;
+    brushSize: number;
 }
 
 type ConnectionMessage = {
