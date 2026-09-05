@@ -6,9 +6,11 @@ type CanvasProps = {
     sendPos: (prev: Position | null, cur: Position) => void;
     socket: WebSocket | null;
     canDraw: boolean;
+    brushColor: string;
 }
 
-const Canvas = ({ sendPos, socket, canDraw }: CanvasProps) => {
+const Canvas = ({ sendPos, socket, canDraw, brushColor }: CanvasProps) => {
+    console.log(brushColor)
 
     const isDrawing = useRef(false)
     const canvasRef = useRef<HTMLCanvasElement | null>(null)
@@ -43,6 +45,7 @@ const Canvas = ({ sendPos, socket, canDraw }: CanvasProps) => {
             contextRef.current = canvasRef.current.getContext("2d")
             if (contextRef.current) {
                 contextRef.current.lineWidth = 4
+                contextRef.current.strokeStyle = brushColor
             }
         }
 
@@ -52,7 +55,7 @@ const Canvas = ({ sendPos, socket, canDraw }: CanvasProps) => {
             window.removeEventListener("blur", handleUp)
         }
 
-    }, [])
+    }, [brushColor])
 
     useEffect(() => {
         const handleDrawingAndClear = (event: MessageEvent) => {

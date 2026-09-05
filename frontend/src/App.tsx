@@ -16,6 +16,7 @@ const App = () => {
   const [guessedCorrectly, setGuessedCorrectly] = useState(false)
   const [leaderboard, setLeaderboard] = useState<[number, number][] | null>(null)
   const [inProgress, setInProgress] = useState(false)
+  const [brushColor, setBrushColor] = useState("#000000")
 
   useEffect(() => {
     const newSocket = new WebSocket("ws://localhost:3003")
@@ -58,7 +59,9 @@ const App = () => {
         if (data.winners.length === 1) {
           console.log(`winner: player ${data.winners[0]} with a score of ${data.winnerScore}`)
         } else {
-          console.log("there was a tie")
+          for (const id of data.winners) {
+            console.log(`player ${id} tied with a score of ${data.winnerScore}`)
+          }
         }
       }
       if (data.type === "drawer prompt") {
@@ -127,6 +130,10 @@ const App = () => {
     socket?.send(JSON.stringify({type: "start game"}))
   }
 
+  const handleColorChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setBrushColor(event.target.value)
+  }
+
   const canDraw = (playerId !== null) && (drawerId !== null) && (playerId === drawerId)
   const canGuess = drawerId !== null && !canDraw && !guessedCorrectly
   // const leaderboard = [...playerScores.entries()].sort(([, scoreA], [, scoreB]) => scoreB - scoreA)
@@ -141,13 +148,15 @@ const App = () => {
       </div>
       <div className={styles.game}>
         <h3 style={{visibility: prompt ? "visible" : "hidden"}}>prompt: {prompt}</h3>
-        <Canvas canDraw={canDraw} socket={socket} sendPos={sendPos}/>
+        <Canvas canDraw={canDraw} socket={socket} sendPos={sendPos} brushColor={brushColor} />
+        <input type="color" onChange={handleColorChange} ></input>
         <form style={{visibility: canGuess ? "visible" : "hidden"}} onSubmit={handleGuess}>
           <input className={styles.guessBox} placeholder="Guess the prompt..." value={guess} onChange={handleGuessChange}></input>
           <button type="submit">submit</button>
         </form>
       </div>
       <button style={{visibility: inProgress ? "hidden" : "visible"}} onClick={handleGameStart}>start game</button>
+      <div>{brushColor}</div>
     </div>
   )
 }
