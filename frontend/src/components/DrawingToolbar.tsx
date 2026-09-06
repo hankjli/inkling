@@ -33,7 +33,7 @@ const DrawingToolbar = ({ brushColor, setBrushColor, brushSize, setBrushSize, to
             </label>
 
             <button 
-                className={`${styles.toolButton} ${toolMode === "erase" ? styles.activeTool : ""}`}
+                className={`${styles.toolButton} ${toolMode === "draw" ? styles.activeTool : ""}`}
                 onClick={() => setToolMode(toolMode === "draw" ? "erase" : "draw")}
             >
                 {toolMode === "draw" ? "Erase" : "Draw"}
