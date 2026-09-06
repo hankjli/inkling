@@ -1,6 +1,6 @@
 import type { Position } from "./drawing"
 
-type DrawMessage = {
+export type DrawMessage = {
     type: "draw";
     prev: Position | null;
     cur: Position;
@@ -57,5 +57,9 @@ type GameEndedMessage = {
     winnerScore: number;
 }
 
-export type ClientMessage = DrawMessage | StartGameMessage | PlayerGuessMessage
+type RequestRoundHistoryMessage = {
+    type: "request round history"
+}
+
+export type ClientMessage = DrawMessage | StartGameMessage | PlayerGuessMessage | RequestRoundHistoryMessage
 export type ServerMessage = ConnectionMessage | DrawMessage | RoundStartedMessage | RoundEndedMessage | DrawerPromptMessage | CorrectGuessMessage | IncorrectGuessMessage | LeaderBoardSnapshotMessage | GameEndedMessage | StartGameMessage
