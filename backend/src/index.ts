@@ -1,6 +1,6 @@
 import { WebSocketServer, WebSocket } from "ws";
 import config from "./config.ts"
-import type { ServerMessage } from "../../shared/message.ts"
+import type { ServerMessage, DrawMessage } from "../../shared/message.ts"
 import wordBank from "./wordBank.ts";
 import { start } from "node:repl";
 
@@ -17,17 +17,20 @@ let bufferEndsAt: number | null = null
 let roundTimeoutId: ReturnType<typeof setTimeout> | null = null
 let nextRoundTimeoutId: ReturnType<typeof setTimeout> | null = null
 
-const roundDuration = 10_000
+const roundDuration = 45_000
 const players = new Map<WebSocket, number>()
 const guessedCorrectly = new Set<number>()
 const playerScores = new Map<number, number>() // id to score
 const alreadyDrawn = new Set<number>()
+const roundDrawingHistory: DrawMessage[] = []
+
 const maxPoints = 1000
 
 const endRound = () => {
     roundTimeoutId = null
     selectedDrawer = null
     endsAt = null
+
     const remainingDrawers = [...players.values()].filter((id) => !alreadyDrawn.has(id))
     const isFinalRound = remainingDrawers.length === 0
     const haveEnoughPlayers = players.size >= 2
@@ -77,10 +80,13 @@ const endRound = () => {
 
     console.log("round is over")
 
-    nextRoundTimeoutId = setTimeout(startNextRound, 3000)
+    nextRoundTimeoutId = setTimeout(() => {
+        startNextRound()
+    }, 3000)
 }
 
 const startNextRound = () => {
+    roundDrawingHistory.length = 0
     nextRoundTimeoutId = null
     const potentialDrawers = [...players.values()].filter((id) => !alreadyDrawn.has(id))
 
@@ -148,6 +154,24 @@ wss.on("connection", (socket) => {
     for (const client of wss.clients) {
         if (client.readyState === WebSocket.OPEN) {
             client.send(JSON.stringify(leaderboardSnapshot))
+        }
+    }
+
+    if (gameInProgress) {
+        const startGameMsg: ServerMessage = {
+            type: "start game"
+        }
+
+        socket.send(JSON.stringify(startGameMsg))
+
+        if (selectedDrawer && endsAt) {
+            const startRoundMsg: ServerMessage = {
+                type: "round started",
+                drawerId: selectedDrawer,
+                endsAt
+            }
+
+            socket.send(JSON.stringify(startRoundMsg))
         }
     }
 
@@ -220,6 +244,8 @@ wss.on("connection", (socket) => {
             if (playerId !== selectedDrawer) {
                 return
             }
+
+            roundDrawingHistory.push(JSON.parse(message.toString()))
             for (const client of wss.clients) {
                 if (client.readyState === WebSocket.OPEN && socket !== client) {
                     client.send(message.toString())
@@ -319,6 +345,11 @@ wss.on("connection", (socket) => {
                 }
 
                 socket.send(JSON.stringify(incorrectMsg))
+            }
+        }
+        if (msg.type === "request round history") {
+            for (const snapshot of roundDrawingHistory) {
+                socket.send(JSON.stringify(snapshot))
             }
         }
     })

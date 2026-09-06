@@ -1,5 +1,6 @@
 import { useRef, useEffect } from "react"
 import type { Position } from "../../../shared/drawing"
+import type { ClientMessage } from "../../../shared/message"
 import styles from "./Canvas.module.css"
 
 type CanvasProps = {
@@ -91,6 +92,11 @@ const Canvas = ({ sendPos, socket, canDraw, brushColor, brushSize, toolMode }: C
 
         if (socket) {
             socket.addEventListener("message", handleDrawingAndClear)
+
+            const getRoundHistoryMsg: ClientMessage = {
+                type: "request round history"
+            }
+            socket.send(JSON.stringify(getRoundHistoryMsg))
         }
 
         return () => {
