@@ -1,0 +1,64 @@
+.roundStatus {
+  display: flex;
+  width: 526px;
+  max-width: 100%;
+  min-height: 68px;
+  margin: 0 auto 14px;
+  padding-bottom: 12px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-bottom: 1px solid #cad3ce;
+}
+
+.label {
+  display: block;
+  margin-bottom: 5px;
+  color: #66736d;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.heading {
+  margin: 0;
+  color: #18231f;
+  font-size: 22px;
+  line-height: 1.2;
+  text-transform: capitalize;
+}
+
+.timer {
+  width: 66px;
+  flex: 0 0 66px;
+  padding: 7px;
+  border: 1px solid #18231f;
+  border-radius: 6px;
+  background: #f8faf9;
+  text-align: center;
+}
+
+.timer span {
+  display: block;
+  color: #66736d;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.timer strong {
+  display: block;
+  color: #18231f;
+  font-size: 22px;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.timerUrgent {
+  border-color: #cb402e;
+  background: #fff3ef;
+}
+
+.timerUrgent strong {
+  color: #cb402e;
+}
