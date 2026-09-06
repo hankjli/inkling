@@ -6,10 +6,11 @@
 .primaryButton {
     min-height: 42px;
     padding: 0 18px;
-    border: 1px solid #245645;
+    border: 1px solid #0ba773;
     border-radius: 6px;
-    background: #2f6b57;
+    background: #0ba773;
     color: white;
     font-weight: 700;
     cursor: pointer;
+    margin-left: 15px;
 }
