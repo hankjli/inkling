@@ -4,12 +4,95 @@
     align-items: center;
 }
 
-.guessBox {
-    width: 200px;
-    height: 45px;
+.page {
+    min-height: 100vh;
+    padding: 24px 32px;
+    box-sizing: border-box;
+    background: #f5f7fa;
+    color: #1f2937;
 }
 
-.toolBox {
+.playerId {
+    margin: 0 0 24px;
+}
+
+.contentLayout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 260px;
+    gap: 32px;
+    align-items: start;
+}
+
+.gameArea {
+    min-width: 0;
+}
+
+@media (max-width: 850px) {
+    .contentLayout {
+        grid-template-columns: 1fr;
+    }
+
+    .leaderboard {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+
+.controlDock {
     display: flex;
+    width: 526px;
+    max-width: 100%;
+    min-height: 72px;
+    align-items: center;
     justify-content: center;
+    margin-top: 14px;
+}
+
+.canvasFrame {
+    max-width: 100%;
+    padding: 10px;
+    overflow: auto;
+    border: 1px solid #b8c3bd;
+    border-radius: 8px;
+    background: #dce4df;
+}
+
+.startButton {
+  min-width: 140px;
+  height: 44px;
+  padding: 0 22px;
+  border: 1px solid #18231f;
+  border-radius: 6px;
+  background: #243d34;
+  color: #ffffff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    transform 100ms ease,
+    box-shadow 150ms ease;
+}
+
+.startButton:hover:not(:disabled) {
+  background: #315246;
+  box-shadow: 0 4px 10px rgb(24 35 31 / 18%);
+}
+
+.startButton:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+.startButton:focus-visible {
+  outline: 3px solid rgb(49 82 70 / 25%);
+  outline-offset: 3px;
+}
+
+.startButton:disabled {
+  border-color: #aeb8b3;
+  background: #d8dedb;
+  color: #7a8580;
+  cursor: not-allowed;
 }

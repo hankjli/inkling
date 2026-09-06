@@ -1,6 +1,9 @@
 import Canvas from "./components/Canvas"
 import Leaderboard from "./components/Leaderboard"
 import GuessForm from "./components/GuessForm"
+import DrawingToolbar from "./components/DrawingToolbar"
+import RoundStatus from "./components/RoundStatus"
+
 import styles from "./App.module.css"
 import { useEffect, useState } from "react"
 import type { Position } from "../../shared/drawing"
@@ -130,76 +133,66 @@ const App = () => {
     socket?.send(JSON.stringify({type: "start game"}))
   }
 
-  const handleColorChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setBrushColor(event.target.value)
-  }
-
-  const handleSizeChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setBrushSize(Number(event.target.value))
-  }
-
-  const handleToolChange = () => {
-    setToolMode(toolMode === "draw" ? "erase" : "draw")
-  }
-
   const canDraw = (playerId !== null) && (drawerId !== null) && (playerId === drawerId)
   const canGuess = drawerId !== null && !canDraw && !guessedCorrectly
   // const leaderboard = [...playerScores.entries()].sort(([, scoreA], [, scoreB]) => scoreB - scoreA)
 
   return (
     <div className={styles.page}>
-
-      <h2 className={styles.playerId}>Player {playerId}</h2>
+      <h2 className={styles.playerId}>Player {playerId ?? "-"}</h2>
 
       <div className={styles.contentLayout}>
         <main className={styles.gameArea}>
-          <h4>drawer id: {drawerId}</h4>
-          <h4>time left in round: {timeLeft}</h4>
           <div className={styles.game}>
 
-            <h3 style={{visibility: prompt ? "visible" : "hidden"}}>
-              prompt: {prompt}
-            </h3>
-
-            <Canvas 
-              canDraw={canDraw} 
-              socket={socket} 
-              sendPos={sendPos} 
-              brushColor={brushColor} 
-              brushSize={brushSize} 
-              toolMode={toolMode} 
+            <RoundStatus 
+              inProgress={inProgress}
+              canDraw={canDraw}
+              drawerId={drawerId}
+              prompt={prompt}
+              timeLeft={timeLeft}
             />
 
-            <div 
-              className={styles.toolBox} 
-              style={{visibility: canDraw ? "visible" : "hidden"}} 
-            >
-              <input 
-                type="color" 
-                value={brushColor} 
-                onChange={handleColorChange}
+            <div className={styles.canvasFrame}>
+              <Canvas 
+                canDraw={canDraw} 
+                socket={socket} 
+                sendPos={sendPos} 
+                brushColor={brushColor} 
+                brushSize={brushSize} 
+                toolMode={toolMode} 
               />
-              <input 
-                type="range" 
-                min="1" max="20" 
-                value={brushSize} 
-                onChange={handleSizeChange}
-              />
-              <button onClick={handleToolChange}>
-                {toolMode === "draw" ? "erase" : "draw"}
-              </button>
             </div>
 
-            {canGuess && <GuessForm handleGuess={handleGuess} />}
-            
+            <div className={styles.controlDock}>
+              {!inProgress && <button 
+                className={styles.startButton}
+                onClick={handleGameStart}
+                disabled={socket === null}
+              >
+                Start game
+              </button>}
+
+              {canDraw && <DrawingToolbar 
+                brushColor={brushColor} 
+                setBrushColor={setBrushColor} 
+                brushSize={brushSize}
+                setBrushSize={setBrushSize}
+                toolMode={toolMode}
+                setToolMode={setToolMode}
+              />}
+
+              {canGuess && <GuessForm handleGuess={handleGuess} />}
+
+            </div>
+
           </div>
+
         </main>
 
         <Leaderboard leaderboard={leaderboard} playerId={playerId} />
 
       </div>
-
-      <button style={{visibility: inProgress ? "hidden" : "visible"}} onClick={handleGameStart}>start game</button>
     </div>
   )
 }
