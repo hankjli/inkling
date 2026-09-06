@@ -56,6 +56,8 @@ const App = () => {
         setPrompt(null)
         setGuessedCorrectly(false)
         setGuess("")
+        setBrushColor("#000000")
+        setBrushSize(4)
         console.log("game over")
         if (data.winners.length === 1) {
           console.log(`winner: player ${data.winners[0]} with a score of ${data.winnerScore}`)
