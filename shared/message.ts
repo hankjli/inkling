@@ -6,6 +6,7 @@ type DrawMessage = {
     cur: Position;
     brushColor: string;
     brushSize: number;
+    toolMode: "source-over" | "destination-out";
 }
 
 type ConnectionMessage = {
