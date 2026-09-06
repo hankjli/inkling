@@ -1,5 +1,11 @@
 .canvas {
-    border-style: solid;
+    display: block;
+    width: 500px;
+    height: 500px;
+    border: 2px solid #18231f;
+    background: #ffffff;
+    box-shadow: 0 8px 22px rgb(24 35 31 / 12%);
+    touch-action: none;
 }
 
 .canDraw {
