@@ -47,6 +47,7 @@ const App = () => {
         setPrompt(null)
         setGuessedCorrectly(false)
         setGuess("")
+        setToolMode("draw")
         console.log("round over")
       }
       if (data.type === "game ended") {
@@ -59,6 +60,7 @@ const App = () => {
         setGuess("")
         setBrushColor("#000000")
         setBrushSize(4)
+        setToolMode("draw")
         console.log("game over")
         if (data.winners.length === 1) {
           console.log(`winner: player ${data.winners[0]} with a score of ${data.winnerScore}`)
@@ -108,7 +110,8 @@ const App = () => {
         prev,
         cur,
         brushColor,
-        brushSize
+        brushSize,
+        toolMode: toolMode === "draw" ? "source-over" : "destination-out"
       }
 
       socket.send(JSON.stringify(message))

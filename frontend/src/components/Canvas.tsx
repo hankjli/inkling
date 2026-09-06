@@ -71,6 +71,7 @@ const Canvas = ({ sendPos, socket, canDraw, brushColor, brushSize, toolMode }: C
                 if (contextRef.current) {
                     contextRef.current.strokeStyle = data.brushColor
                     contextRef.current.lineWidth = data.brushSize
+                    contextRef.current.globalCompositeOperation = data.toolMode
                 }
                 if (!data.prev) {
                     drawDot(data.cur.x, data.cur.y)
