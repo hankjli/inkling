@@ -1,0 +1,38 @@
+.leaderboard {
+    border: 2px solid #263238;
+    border-radius: 8px;
+    padding: 16px;
+    background: #ffffff;
+}
+
+.leaderboardTitle {
+    margin: 0 0 14px;
+}
+
+.leaderboardList {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.playerRow {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+}
+
+.currentPlayer {
+    border-color: #2563eb;
+    background: #eff6ff;
+}
+
+@media (max-width: 850px) {
+    .leaderboard {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
