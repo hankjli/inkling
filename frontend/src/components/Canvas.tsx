@@ -8,9 +8,10 @@ type CanvasProps = {
     canDraw: boolean;
     brushColor: string;
     brushSize: number;
+    toolMode: "draw" | "erase";
 }
 
-const Canvas = ({ sendPos, socket, canDraw, brushColor, brushSize }: CanvasProps) => {
+const Canvas = ({ sendPos, socket, canDraw, brushColor, brushSize, toolMode }: CanvasProps) => {
 
     const isDrawing = useRef(false)
     const canvasRef = useRef<HTMLCanvasElement | null>(null)
@@ -49,6 +50,7 @@ const Canvas = ({ sendPos, socket, canDraw, brushColor, brushSize }: CanvasProps
                 contextRef.current.lineJoin = "round"
                 contextRef.current.lineWidth = brushSize
                 contextRef.current.strokeStyle = brushColor
+                contextRef.current.globalCompositeOperation = toolMode === "draw" ? "source-over" : "destination-out"
             }
         }
 
@@ -58,7 +60,7 @@ const Canvas = ({ sendPos, socket, canDraw, brushColor, brushSize }: CanvasProps
             window.removeEventListener("blur", handleUp)
         }
 
-    }, [brushColor, brushSize, canDraw])
+    }, [brushColor, brushSize, canDraw, toolMode])
 
     useEffect(() => {
         const handleDrawingAndClear = (event: MessageEvent) => {

@@ -8,3 +8,8 @@
     width: 200px;
     height: 45px;
 }
+
+.toolBox {
+    display: flex;
+    justify-content: center;
+}

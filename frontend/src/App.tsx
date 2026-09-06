@@ -18,6 +18,7 @@ const App = () => {
   const [inProgress, setInProgress] = useState(false)
   const [brushColor, setBrushColor] = useState("#000000")
   const [brushSize, setBrushSize] = useState(4)
+  const [toolMode, setToolMode] = useState<"draw" | "erase">("draw")
 
   useEffect(() => {
     const newSocket = new WebSocket("ws://localhost:3003")
@@ -143,6 +144,10 @@ const App = () => {
     setBrushSize(Number(event.target.value))
   }
 
+  const handleToolChange = () => {
+    setToolMode(toolMode === "draw" ? "erase" : "draw")
+  }
+
   const canDraw = (playerId !== null) && (drawerId !== null) && (playerId === drawerId)
   const canGuess = drawerId !== null && !canDraw && !guessedCorrectly
   // const leaderboard = [...playerScores.entries()].sort(([, scoreA], [, scoreB]) => scoreB - scoreA)
@@ -159,14 +164,18 @@ const App = () => {
 
         <h3 style={{visibility: prompt ? "visible" : "hidden"}}>prompt: {prompt}</h3>
 
-        <Canvas canDraw={canDraw} socket={socket} sendPos={sendPos} brushColor={brushColor} brushSize={brushSize} />
-        <input style={{visibility: canDraw ? "visible" : "hidden"}} type="color" value={brushColor} onChange={handleColorChange} ></input>
-        <input style={{visibility: canDraw ? "visible" : "hidden"}} type="range" min="1" max="20" value={brushSize} onChange={handleSizeChange} ></input>
+        <Canvas canDraw={canDraw} socket={socket} sendPos={sendPos} brushColor={brushColor} brushSize={brushSize} toolMode={toolMode} />
 
         <form style={{visibility: canGuess ? "visible" : "hidden"}} onSubmit={handleGuess}>
           <input className={styles.guessBox} placeholder="Guess the prompt..." value={guess} onChange={handleGuessChange}></input>
           <button type="submit">submit</button>
         </form>
+      </div>
+
+      <div className={styles.toolBox} style={{visibility: canDraw ? "visible" : "hidden"}} >
+        <input type="color" value={brushColor} onChange={handleColorChange} ></input>
+        <input type="range" min="1" max="20" value={brushSize} onChange={handleSizeChange} ></input>
+        <button onClick={handleToolChange}>{toolMode === "draw" ? "erase" : "draw"}</button>
       </div>
       <button style={{visibility: inProgress ? "hidden" : "visible"}} onClick={handleGameStart}>start game</button>
       <div>{brushColor}</div>
