@@ -1,0 +1,30 @@
+.toolBox {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.colorControl,
+.sizeControl {
+    display: flex;
+    min-height: 48px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+}
+
+.toolButton {
+    min-height: 42px;
+    padding: 0 18px;
+    border: 1px solid #245645;
+    border-radius: 6px;
+    background: #2f6b57;
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.activeTool {
+    border-color: #b64b37;
+    background: #c85b45;
+}
