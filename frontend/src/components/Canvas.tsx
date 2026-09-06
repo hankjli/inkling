@@ -11,7 +11,6 @@ type CanvasProps = {
 }
 
 const Canvas = ({ sendPos, socket, canDraw, brushColor, brushSize }: CanvasProps) => {
-    console.log(brushColor)
 
     const isDrawing = useRef(false)
     const canvasRef = useRef<HTMLCanvasElement | null>(null)
@@ -59,7 +58,7 @@ const Canvas = ({ sendPos, socket, canDraw, brushColor, brushSize }: CanvasProps
             window.removeEventListener("blur", handleUp)
         }
 
-    }, [brushColor, brushSize])
+    }, [brushColor, brushSize, canDraw])
 
     useEffect(() => {
         const handleDrawingAndClear = (event: MessageEvent) => {
