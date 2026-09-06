@@ -1,11 +1,11 @@
 import styles from "./Leaderboard.module.css"
 
-type leaderboardProps = {
+type LeaderboardProps = {
     leaderboard: [number, number][] | null;
     playerId: number | null;
 }
 
-const Leaderboard = ({ leaderboard, playerId }: leaderboardProps) => {
+const Leaderboard = ({ leaderboard, playerId }: LeaderboardProps) => {
 
     return (
         <aside className={styles.leaderboard} >
