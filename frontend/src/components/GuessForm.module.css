@@ -1,0 +1,15 @@
+.guessBox {
+    width: 200px;
+    height: 45px;
+}
+
+.primaryButton {
+    min-height: 42px;
+    padding: 0 18px;
+    border: 1px solid #245645;
+    border-radius: 6px;
+    background: #2f6b57;
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+}

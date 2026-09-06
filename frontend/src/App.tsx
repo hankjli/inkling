@@ -1,4 +1,6 @@
 import Canvas from "./components/Canvas"
+import Leaderboard from "./components/Leaderboard"
+import GuessForm from "./components/GuessForm"
 import styles from "./App.module.css"
 import { useEffect, useState } from "react"
 import type { Position } from "../../shared/drawing"
@@ -12,9 +14,8 @@ const App = () => {
   const [endsAt, setEndsAt] = useState<number | null>(null)
   const [timeLeft, setTimeLeft] = useState<number | null>(null)
   const [prompt, setPrompt] = useState<string | null>(null)
-  const [guess, setGuess] = useState("")
   const [guessedCorrectly, setGuessedCorrectly] = useState(false)
-  const [leaderboard, setLeaderboard] = useState<[number, number][] | null>(null)
+  const [leaderboard, setLeaderboard] = useState<[number, number][]>([])
   const [inProgress, setInProgress] = useState(false)
   const [brushColor, setBrushColor] = useState("#000000")
   const [brushSize, setBrushSize] = useState(4)
@@ -46,7 +47,6 @@ const App = () => {
         setTimeLeft(0)
         setPrompt(null)
         setGuessedCorrectly(false)
-        setGuess("")
         setToolMode("draw")
         console.log("round over")
       }
@@ -57,7 +57,6 @@ const App = () => {
         setTimeLeft(0)
         setPrompt(null)
         setGuessedCorrectly(false)
-        setGuess("")
         setBrushColor("#000000")
         setBrushSize(4)
         setToolMode("draw")
@@ -118,21 +117,13 @@ const App = () => {
     }
   }
 
-  const handleGuess = (event: React.SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault()
-
+  const handleGuess = (guess: string) => {
     const guessMsg: ClientMessage = {
       type: "player guess",
       guess
     }
 
     socket?.send(JSON.stringify(guessMsg))
-
-    setGuess("")
-  }
-
-  const handleGuessChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setGuess(event.target.value)
   }
 
   const handleGameStart = () => {
@@ -156,33 +147,59 @@ const App = () => {
   // const leaderboard = [...playerScores.entries()].sort(([, scoreA], [, scoreB]) => scoreB - scoreA)
 
   return (
-    <div>
-      <h2>player {playerId}</h2>
-      <h4>drawer id: {drawerId}</h4>
-      <h4>time left in round: {timeLeft}</h4>
-      <div>
-        {leaderboard?.map((player) => <div key={player[0]}>player {player[0]}: {player[1]} points</div>)}
+    <div className={styles.page}>
+
+      <h2 className={styles.playerId}>Player {playerId}</h2>
+
+      <div className={styles.contentLayout}>
+        <main className={styles.gameArea}>
+          <h4>drawer id: {drawerId}</h4>
+          <h4>time left in round: {timeLeft}</h4>
+          <div className={styles.game}>
+
+            <h3 style={{visibility: prompt ? "visible" : "hidden"}}>
+              prompt: {prompt}
+            </h3>
+
+            <Canvas 
+              canDraw={canDraw} 
+              socket={socket} 
+              sendPos={sendPos} 
+              brushColor={brushColor} 
+              brushSize={brushSize} 
+              toolMode={toolMode} 
+            />
+
+            <div 
+              className={styles.toolBox} 
+              style={{visibility: canDraw ? "visible" : "hidden"}} 
+            >
+              <input 
+                type="color" 
+                value={brushColor} 
+                onChange={handleColorChange}
+              />
+              <input 
+                type="range" 
+                min="1" max="20" 
+                value={brushSize} 
+                onChange={handleSizeChange}
+              />
+              <button onClick={handleToolChange}>
+                {toolMode === "draw" ? "erase" : "draw"}
+              </button>
+            </div>
+
+            {canGuess && <GuessForm handleGuess={handleGuess} />}
+            
+          </div>
+        </main>
+
+        <Leaderboard leaderboard={leaderboard} playerId={playerId} />
+
       </div>
-      <div className={styles.game}>
 
-        <h3 style={{visibility: prompt ? "visible" : "hidden"}}>prompt: {prompt}</h3>
-
-        <Canvas canDraw={canDraw} socket={socket} sendPos={sendPos} brushColor={brushColor} brushSize={brushSize} toolMode={toolMode} />
-
-        <form style={{visibility: canGuess ? "visible" : "hidden"}} onSubmit={handleGuess}>
-          <input className={styles.guessBox} placeholder="Guess the prompt..." value={guess} onChange={handleGuessChange}></input>
-          <button type="submit">submit</button>
-        </form>
-      </div>
-
-      <div className={styles.toolBox} style={{visibility: canDraw ? "visible" : "hidden"}} >
-        <input type="color" value={brushColor} onChange={handleColorChange} ></input>
-        <input type="range" min="1" max="20" value={brushSize} onChange={handleSizeChange} ></input>
-        <button onClick={handleToolChange}>{toolMode === "draw" ? "erase" : "draw"}</button>
-      </div>
       <button style={{visibility: inProgress ? "hidden" : "visible"}} onClick={handleGameStart}>start game</button>
-      <div>{brushColor}</div>
-      <div>{brushSize}</div>
     </div>
   )
 }
