@@ -17,7 +17,7 @@ let bufferEndsAt: number | null = null
 let roundTimeoutId: ReturnType<typeof setTimeout> | null = null
 let nextRoundTimeoutId: ReturnType<typeof setTimeout> | null = null
 
-const roundDuration = 20_000
+const roundDuration = 30_000
 const players = new Map<WebSocket, number>()
 const guessedCorrectly = new Set<number>()
 const playerScores = new Map<number, number>() // id to score
