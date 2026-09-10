@@ -13,7 +13,6 @@ let selectedDrawer: number | null = null
 let gameInProgress = false
 let roundPrompt: string | undefined = undefined
 let endsAt: number | null = null
-let bufferEndsAt: number | null = null
 let roundTimeoutId: ReturnType<typeof setTimeout> | null = null
 let nextRoundTimeoutId: ReturnType<typeof setTimeout> | null = null
 
