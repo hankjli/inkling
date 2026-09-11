@@ -1,6 +1,6 @@
 import { WebSocketServer, WebSocket } from "ws";
 import config from "./config.ts"
-import type { ServerMessage, StrokeStartMessage, DrawMessage, BrushStateMessage } from "../../shared/message.ts"
+import type { ServerMessage } from "../../shared/message.ts"
 import wordBank from "./wordBank.ts";
 import { start } from "node:repl";
 
@@ -21,7 +21,8 @@ const players = new Map<WebSocket, number>()
 const guessedCorrectly = new Set<number>()
 const playerScores = new Map<number, number>() // id to score
 const alreadyDrawn = new Set<number>()
-const roundDrawingHistory: (StrokeStartMessage | DrawMessage | BrushStateMessage)[] = []
+// stored as raw encoded binary frames so replay is a straight re-send
+const roundDrawingHistory: Buffer[] = []
 
 const maxPoints = 1000
 
@@ -220,7 +221,7 @@ wss.on("connection", (socket) => {
         
     })
 
-    socket.on("message", (message) => {
+    socket.on("message", (message, isBinary) => {
         const playerId = players.get(socket)
         if (!playerId) {
             return
@@ -231,10 +232,7 @@ wss.on("connection", (socket) => {
             return
         }
 
-        const msg = JSON.parse(message.toString())
-
-        // relay drawing messages (stroke start, draw, brush state) to everyone else
-        if (msg.type === "stroke start" || msg.type === "draw" || msg.type === "brush state") {
+        if (isBinary) {
             if (!gameInProgress) {
                 console.log("round not started")
                 return
@@ -244,13 +242,17 @@ wss.on("connection", (socket) => {
                 return
             }
 
-            roundDrawingHistory.push(msg)
+            const frame = Buffer.from(message as Buffer)
+            roundDrawingHistory.push(frame)
             for (const client of wss.clients) {
                 if (client.readyState === WebSocket.OPEN && socket !== client) {
-                    client.send(message.toString())
+                    client.send(frame, { binary: true })
                 }
             }
+            return
         }
+
+        const msg = JSON.parse(message.toString())
 
         // handle game start
         if (msg.type === "start game") {
@@ -347,8 +349,8 @@ wss.on("connection", (socket) => {
             }
         }
         if (msg.type === "request round history") {
-            for (const snapshot of roundDrawingHistory) {
-                socket.send(JSON.stringify(snapshot))
+            for (const frame of roundDrawingHistory) {
+                socket.send(frame, { binary: true })
             }
         }
     })

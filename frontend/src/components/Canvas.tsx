@@ -1,6 +1,7 @@
 import { useRef, useEffect } from "react"
 import type { Position } from "../../../shared/drawing"
 import type { ClientMessage } from "../../../shared/message"
+import { decodeDrawingMessage } from "../../../shared/protocol"
 import styles from "./Canvas.module.css"
 
 type BrushState = {
@@ -85,23 +86,32 @@ const Canvas = ({ onStrokeStart, onDraw, socket, canDraw, brushColor, brushSize,
 
     useEffect(() => {
         const handleDrawingAndClear = (event: MessageEvent) => {
+            // control messages are JSON text
+            if (typeof event.data !== "string") {
+                const data = decodeDrawingMessage(event.data as ArrayBuffer)
+
+                if (data.type === "brush state") {
+                    receivedBrush.current = { color: data.color, size: data.size, mode: data.mode }
+                } else if (data.type === "stroke start") {
+                    applyBrush(receivedBrush.current)
+                    drawDot(data.x, data.y)
+                    receivedLastPoint.current = { x: data.x, y: data.y }
+                } else if (data.type === "draw") {
+                    applyBrush(receivedBrush.current)
+                    if (receivedLastPoint.current) {
+                        drawLine(receivedLastPoint.current, { x: data.x, y: data.y })
+                    } else {
+                        drawDot(data.x, data.y)
+                    }
+                    receivedLastPoint.current = { x: data.x, y: data.y }
+                }
+
+                return
+            }
+
             const data = JSON.parse(event.data)
 
-            if (data.type === "brush state") {
-                receivedBrush.current = { color: data.color, size: data.size, mode: data.mode }
-            } else if (data.type === "stroke start") {
-                applyBrush(receivedBrush.current)
-                drawDot(data.x, data.y)
-                receivedLastPoint.current = { x: data.x, y: data.y }
-            } else if (data.type === "draw") {
-                applyBrush(receivedBrush.current)
-                if (receivedLastPoint.current) {
-                    drawLine(receivedLastPoint.current, { x: data.x, y: data.y })
-                } else {
-                    drawDot(data.x, data.y)
-                }
-                receivedLastPoint.current = { x: data.x, y: data.y }
-            } else if (data.type === "round started" || data.type === "start game") {
+            if (data.type === "round started" || data.type === "start game") {
                 if (contextRef.current && canvasRef.current) {
                     contextRef.current.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height)
                 }

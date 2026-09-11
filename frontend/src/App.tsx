@@ -8,6 +8,7 @@ import styles from "./App.module.css"
 import { useEffect, useRef, useState } from "react"
 import type { Position } from "../../shared/drawing"
 import type { ClientMessage } from "../../shared/message"
+import { encodeDrawingMessage } from "../../shared/protocol"
 
 const App = () => {
 
@@ -28,6 +29,8 @@ const App = () => {
 
   useEffect(() => {
     const newSocket = new WebSocket("ws://localhost:3003")
+    // drawing frames arrive as binary
+    newSocket.binaryType = "arraybuffer"
 
     newSocket.addEventListener("open", () => {
       setSocket(newSocket)
@@ -45,8 +48,7 @@ const App = () => {
         console.log("round started")
         setEndsAt(data.endsAt)
         setTimeLeft(Math.max(0, Math.ceil((data.endsAt - Date.now()) / 1000)))
-        // receivers reset to the default brush each round, so force the next
-        // stroke to re-send brush state instead of relying on a stale dedup
+        // receivers reset to the default brush each round
         lastSentBrush.current = null
       }
       if (data.type === "round ended") {
@@ -115,37 +117,30 @@ const App = () => {
       // only send brush state when it differs from what was last sent
       const last = lastSentBrush.current
       if (!last || last.color !== brushColor || last.size !== brushSize || last.mode !== toolMode) {
-        const brushMessage: ClientMessage = {
+        socket.send(encodeDrawingMessage({
           type: "brush state",
           color: brushColor,
           size: brushSize,
           mode: toolMode
-        }
-
-        socket.send(JSON.stringify(brushMessage))
+        }))
         lastSentBrush.current = { color: brushColor, size: brushSize, mode: toolMode }
       }
 
-      const startMessage: ClientMessage = {
+      socket.send(encodeDrawingMessage({
         type: "stroke start",
         x: pos.x,
         y: pos.y
-      }
-
-      socket.send(JSON.stringify(startMessage))
+      }))
     }
   }
 
   const handleDraw = (pos: Position) => {
     if (socket && socket.readyState === WebSocket.OPEN) {
-
-      const message: ClientMessage = {
+      socket.send(encodeDrawingMessage({
         type: "draw",
         x: pos.x,
         y: pos.y
-      }
-
-      socket.send(JSON.stringify(message))
+      }))
     }
   }
 
