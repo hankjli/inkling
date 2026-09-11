@@ -1,12 +1,20 @@
-import type { Position } from "./drawing"
+export type StrokeStartMessage = {
+    type: "stroke start";
+    x: number;
+    y: number;
+}
 
 export type DrawMessage = {
     type: "draw";
-    prev: Position | null;
-    cur: Position;
-    brushColor: string;
-    brushSize: number;
-    toolMode: "source-over" | "destination-out";
+    x: number;
+    y: number;
+}
+
+export type BrushStateMessage = {
+    type: "brush state";
+    color: string;
+    size: number;
+    mode: "draw" | "erase";
 }
 
 type ConnectionMessage = {
@@ -61,5 +69,5 @@ type RequestRoundHistoryMessage = {
     type: "request round history"
 }
 
-export type ClientMessage = DrawMessage | StartGameMessage | PlayerGuessMessage | RequestRoundHistoryMessage
-export type ServerMessage = ConnectionMessage | DrawMessage | RoundStartedMessage | RoundEndedMessage | DrawerPromptMessage | CorrectGuessMessage | IncorrectGuessMessage | LeaderBoardSnapshotMessage | GameEndedMessage | StartGameMessage
+export type ClientMessage = StrokeStartMessage | DrawMessage | BrushStateMessage | StartGameMessage | PlayerGuessMessage | RequestRoundHistoryMessage
+export type ServerMessage = ConnectionMessage | StrokeStartMessage | DrawMessage | BrushStateMessage | RoundStartedMessage | RoundEndedMessage | DrawerPromptMessage | CorrectGuessMessage | IncorrectGuessMessage | LeaderBoardSnapshotMessage | GameEndedMessage | StartGameMessage
