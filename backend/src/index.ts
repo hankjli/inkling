@@ -1,6 +1,6 @@
 import { WebSocketServer, WebSocket } from "ws";
 import config from "./config.ts"
-import type { ServerMessage, DrawMessage } from "../../shared/message.ts"
+import type { ServerMessage, StrokeStartMessage, DrawMessage, BrushStateMessage } from "../../shared/message.ts"
 import wordBank from "./wordBank.ts";
 import { start } from "node:repl";
 
@@ -21,7 +21,7 @@ const players = new Map<WebSocket, number>()
 const guessedCorrectly = new Set<number>()
 const playerScores = new Map<number, number>() // id to score
 const alreadyDrawn = new Set<number>()
-const roundDrawingHistory: DrawMessage[] = []
+const roundDrawingHistory: (StrokeStartMessage | DrawMessage | BrushStateMessage)[] = []
 
 const maxPoints = 1000
 
@@ -233,8 +233,8 @@ wss.on("connection", (socket) => {
 
         const msg = JSON.parse(message.toString())
 
-        // send positions to render drawing on all connected clients
-        if (msg.type === "draw") {
+        // relay drawing messages (stroke start, draw, brush state) to everyone else
+        if (msg.type === "stroke start" || msg.type === "draw" || msg.type === "brush state") {
             if (!gameInProgress) {
                 console.log("round not started")
                 return
@@ -244,7 +244,7 @@ wss.on("connection", (socket) => {
                 return
             }
 
-            roundDrawingHistory.push(JSON.parse(message.toString()))
+            roundDrawingHistory.push(msg)
             for (const client of wss.clients) {
                 if (client.readyState === WebSocket.OPEN && socket !== client) {
                     client.send(message.toString())

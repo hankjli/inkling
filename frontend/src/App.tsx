@@ -5,7 +5,7 @@ import DrawingToolbar from "./components/DrawingToolbar"
 import RoundStatus from "./components/RoundStatus"
 
 import styles from "./App.module.css"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import type { Position } from "../../shared/drawing"
 import type { ClientMessage } from "../../shared/message"
 
@@ -23,6 +23,8 @@ const App = () => {
   const [brushColor, setBrushColor] = useState("#000000")
   const [brushSize, setBrushSize] = useState(4)
   const [toolMode, setToolMode] = useState<"draw" | "erase">("draw")
+
+  const lastSentBrush = useRef<{ color: string; size: number; mode: "draw" | "erase" } | null>(null)
 
   useEffect(() => {
     const newSocket = new WebSocket("ws://localhost:3003")
@@ -43,6 +45,9 @@ const App = () => {
         console.log("round started")
         setEndsAt(data.endsAt)
         setTimeLeft(Math.max(0, Math.ceil((data.endsAt - Date.now()) / 1000)))
+        // receivers reset to the default brush each round, so force the next
+        // stroke to re-send brush state instead of relying on a stale dedup
+        lastSentBrush.current = null
       }
       if (data.type === "round ended") {
         setDrawerId(null)
@@ -104,16 +109,40 @@ const App = () => {
     }
   }, [endsAt])
 
-  const sendPos = (prev: Position | null, cur: Position) => {
+  const handleStrokeStart = (pos: Position) => {
+    if (socket && socket.readyState === WebSocket.OPEN) {
+
+      // only send brush state when it differs from what was last sent
+      const last = lastSentBrush.current
+      if (!last || last.color !== brushColor || last.size !== brushSize || last.mode !== toolMode) {
+        const brushMessage: ClientMessage = {
+          type: "brush state",
+          color: brushColor,
+          size: brushSize,
+          mode: toolMode
+        }
+
+        socket.send(JSON.stringify(brushMessage))
+        lastSentBrush.current = { color: brushColor, size: brushSize, mode: toolMode }
+      }
+
+      const startMessage: ClientMessage = {
+        type: "stroke start",
+        x: pos.x,
+        y: pos.y
+      }
+
+      socket.send(JSON.stringify(startMessage))
+    }
+  }
+
+  const handleDraw = (pos: Position) => {
     if (socket && socket.readyState === WebSocket.OPEN) {
 
       const message: ClientMessage = {
         type: "draw",
-        prev,
-        cur,
-        brushColor,
-        brushSize,
-        toolMode: toolMode === "draw" ? "source-over" : "destination-out"
+        x: pos.x,
+        y: pos.y
       }
 
       socket.send(JSON.stringify(message))
@@ -154,13 +183,14 @@ const App = () => {
             />
 
             <div className={styles.canvasFrame}>
-              <Canvas 
-                canDraw={canDraw} 
-                socket={socket} 
-                sendPos={sendPos} 
-                brushColor={brushColor} 
-                brushSize={brushSize} 
-                toolMode={toolMode} 
+              <Canvas
+                canDraw={canDraw}
+                socket={socket}
+                onStrokeStart={handleStrokeStart}
+                onDraw={handleDraw}
+                brushColor={brushColor}
+                brushSize={brushSize}
+                toolMode={toolMode}
               />
             </div>
 

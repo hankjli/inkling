@@ -3,8 +3,15 @@ import type { Position } from "../../../shared/drawing"
 import type { ClientMessage } from "../../../shared/message"
 import styles from "./Canvas.module.css"
 
+type BrushState = {
+    color: string;
+    size: number;
+    mode: "draw" | "erase";
+}
+
 type CanvasProps = {
-    sendPos: (prev: Position | null, cur: Position) => void;
+    onStrokeStart: (pos: Position) => void;
+    onDraw: (pos: Position) => void;
     socket: WebSocket | null;
     canDraw: boolean;
     brushColor: string;
@@ -12,12 +19,17 @@ type CanvasProps = {
     toolMode: "draw" | "erase";
 }
 
-const Canvas = ({ sendPos, socket, canDraw, brushColor, brushSize, toolMode }: CanvasProps) => {
+const DEFAULT_BRUSH: BrushState = { color: "#000000", size: 4, mode: "draw" }
+
+const Canvas = ({ onStrokeStart, onDraw, socket, canDraw, brushColor, brushSize, toolMode }: CanvasProps) => {
 
     const isDrawing = useRef(false)
     const canvasRef = useRef<HTMLCanvasElement | null>(null)
     const contextRef = useRef<CanvasRenderingContext2D | null>(null)
     const prevPosition = useRef<Position | null>(null)
+
+    const receivedBrush = useRef<BrushState>(DEFAULT_BRUSH)
+    const receivedLastPoint = useRef<Position | null>(null)
 
     const drawDot = (x: number, y:number) => {
         if (contextRef.current) {
@@ -35,6 +47,14 @@ const Canvas = ({ sendPos, socket, canDraw, brushColor, brushSize, toolMode }: C
             contextRef.current.moveTo(prev.x, prev.y)
             contextRef.current.lineTo(cur.x, cur.y)
             contextRef.current.stroke()
+        }
+    }
+
+    const applyBrush = (brush: BrushState) => {
+        if (contextRef.current) {
+            contextRef.current.strokeStyle = brush.color
+            contextRef.current.lineWidth = brush.size
+            contextRef.current.globalCompositeOperation = brush.mode === "draw" ? "source-over" : "destination-out"
         }
     }
 
@@ -67,26 +87,27 @@ const Canvas = ({ sendPos, socket, canDraw, brushColor, brushSize, toolMode }: C
         const handleDrawingAndClear = (event: MessageEvent) => {
             const data = JSON.parse(event.data)
 
-            if (data.type === "draw") {
-                console.log("position received")
-                if (contextRef.current) {
-                    contextRef.current.strokeStyle = data.brushColor
-                    contextRef.current.lineWidth = data.brushSize
-                    contextRef.current.globalCompositeOperation = data.toolMode
-                }
-                if (!data.prev) {
-                    drawDot(data.cur.x, data.cur.y)
+            if (data.type === "brush state") {
+                receivedBrush.current = { color: data.color, size: data.size, mode: data.mode }
+            } else if (data.type === "stroke start") {
+                applyBrush(receivedBrush.current)
+                drawDot(data.x, data.y)
+                receivedLastPoint.current = { x: data.x, y: data.y }
+            } else if (data.type === "draw") {
+                applyBrush(receivedBrush.current)
+                if (receivedLastPoint.current) {
+                    drawLine(receivedLastPoint.current, { x: data.x, y: data.y })
                 } else {
-                    drawLine(data.prev, data.cur)
+                    drawDot(data.x, data.y)
                 }
-            } else if (data.type === "round started") {
+                receivedLastPoint.current = { x: data.x, y: data.y }
+            } else if (data.type === "round started" || data.type === "start game") {
                 if (contextRef.current && canvasRef.current) {
                     contextRef.current.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height)
                 }
-            } else if (data.type === "start game") {
-                if (contextRef.current && canvasRef.current) {
-                    contextRef.current.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height)
-                }
+                // reset receiver drawing state for the fresh canvas
+                receivedBrush.current = DEFAULT_BRUSH
+                receivedLastPoint.current = null
             }
         }
 
@@ -111,7 +132,7 @@ const Canvas = ({ sendPos, socket, canDraw, brushColor, brushSize, toolMode }: C
         const x = event.clientX - rect.left
         const y = event.clientY - rect.top
 
-        return {x, y}
+        return { x: Math.round(x), y: Math.round(y) }
     }
 
     const handleDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
@@ -120,7 +141,7 @@ const Canvas = ({ sendPos, socket, canDraw, brushColor, brushSize, toolMode }: C
         if (event.button === 0 && canDraw) {
             isDrawing.current = true
             drawDot(x, y)
-            sendPos(null, {x, y})
+            onStrokeStart({x, y})
             prevPosition.current = {x, y}
         }
     }
@@ -130,7 +151,7 @@ const Canvas = ({ sendPos, socket, canDraw, brushColor, brushSize, toolMode }: C
 
         if (isDrawing.current && prevPosition.current && canDraw) {
             drawLine(prevPosition.current, {x, y})
-            sendPos(prevPosition.current, {x, y})
+            onDraw({x, y})
             prevPosition.current = {x, y}
         }
     }
