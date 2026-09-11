@@ -1,0 +1,53 @@
+{
+  "protocol": "json+permessage-deflate",
+  "tracePoints": 600,
+  "messageRate": 60,
+  "durationSeconds": 10,
+  "messages": 600,
+  "jsonBaseline": {
+    "totalBytes": 94553,
+    "averageBytesPerMessage": 157.58833333333334,
+    "bytesPerSecond": 9455.3
+  },
+  "variants": [
+    {
+      "key": "ws-default",
+      "label": "permessage-deflate (ws defaults: threshold 1024, context takeover)",
+      "threshold": 1024,
+      "contextTakeover": true,
+      "messagesCompressed": 0,
+      "totalBytes": 94553,
+      "averageBytesPerMessage": 157.58833333333334,
+      "minimumMessageBytes": 112,
+      "maximumMessageBytes": 162,
+      "bytesPerSecond": 9455.3,
+      "reductionVsJsonPercent": 0
+    },
+    {
+      "key": "deflate-context",
+      "label": "permessage-deflate (threshold 0, context takeover)",
+      "threshold": 0,
+      "contextTakeover": true,
+      "messagesCompressed": 600,
+      "totalBytes": 12247,
+      "averageBytesPerMessage": 20.411666666666665,
+      "minimumMessageBytes": 15,
+      "maximumMessageBytes": 97,
+      "bytesPerSecond": 1224.7,
+      "reductionVsJsonPercent": 87.04747601874081
+    },
+    {
+      "key": "deflate-no-context",
+      "label": "permessage-deflate (threshold 0, NO context takeover)",
+      "threshold": 0,
+      "contextTakeover": false,
+      "messagesCompressed": 600,
+      "totalBytes": 73975,
+      "averageBytesPerMessage": 123.29166666666667,
+      "minimumMessageBytes": 97,
+      "maximumMessageBytes": 128,
+      "bytesPerSecond": 7397.5,
+      "reductionVsJsonPercent": 21.763455416538868
+    }
+  ]
+}

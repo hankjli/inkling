@@ -1,0 +1,22 @@
+{
+  "name": "inkling-benchmark",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "baseline:clients": "node --import tsx src/jsonClientStressSuite.ts",
+    "baseline:deflate": "node --import tsx src/deflateBaseline.ts",
+    "baseline:json": "node --import tsx src/jsonBaseline.ts",
+    "baseline:suite": "node --import tsx src/jsonBaselineSuite.ts",
+    "live:json": "node --import tsx src/liveJsonBenchmark.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "ws": "^8.21.3"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.3",
+    "@types/ws": "^8.18.1",
+    "tsx": "^4.23.12",
+    "typescript": "~6.0.2"
+  }
+}
