@@ -1,12 +1,27 @@
 import { WebSocketServer, WebSocket } from "ws";
+import { createServer } from "node:http";
 import config from "./config.ts"
 import type { ServerMessage } from "../../shared/message.ts"
 import wordBank from "./wordBank.ts";
-import { start } from "node:repl";
 
-const wss = new WebSocketServer({ port: config.PORT })
+// a plain HTTP server so hosting platforms can health-check the service.
+// the WebSocket server shares the same port by upgrading requests on it
+const httpServer = createServer((request, response) => {
+    if (request.url === "/healthz") {
+        response.writeHead(200, { "Content-Type": "application/json" })
+        response.end(JSON.stringify({ status: "ok" }))
+        return
+    }
 
-console.log(`websocket server running on port ${config.PORT}`)
+    response.writeHead(404)
+    response.end()
+})
+
+const wss = new WebSocketServer({ server: httpServer })
+
+httpServer.listen(config.PORT, () => {
+    console.log(`websocket server running on port ${config.PORT}`)
+})
 
 let nextId = 1
 let selectedDrawer: number | null = null

@@ -10,6 +10,10 @@ import type { Position } from "../../shared/drawing"
 import type { ClientMessage } from "../../shared/message"
 import { encodeDrawingMessage } from "../../shared/protocol"
 
+// falls back to the local backend so dev works with no env setup.
+// must be wss:// in production or browsers block it as mixed content.
+const WS_URL = import.meta.env.VITE_WS_URL ?? "ws://localhost:3003"
+
 const App = () => {
 
   const [socket, setSocket] = useState<WebSocket | null>(null)
@@ -28,7 +32,7 @@ const App = () => {
   const lastSentBrush = useRef<{ color: string; size: number; mode: "draw" | "erase" } | null>(null)
 
   useEffect(() => {
-    const newSocket = new WebSocket("ws://localhost:3003")
+    const newSocket = new WebSocket(WS_URL)
     // drawing frames arrive as binary
     newSocket.binaryType = "arraybuffer"
 
