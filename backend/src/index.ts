@@ -64,6 +64,14 @@ const appendToHistory = (frame: Buffer) => {
     historyLength += frame.length
 }
 
+const broadcast = (message: ServerMessage) => {
+    for (const client of wss.clients) {
+        if (client.readyState === WebSocket.OPEN) {
+            client.send(JSON.stringify(message))
+        }
+    }
+}
+
 const maxPoints = 1000
 
 const endRound = () => {
@@ -342,7 +350,11 @@ wss.on("connection", (socket) => {
                 return
             }
 
-            if (msg.guess === roundPrompt) {
+            const text = String(msg.guess ?? "").trim().slice(0, 200)
+            const normalizedGuess = text.toLowerCase()
+            const normalizedPrompt = (roundPrompt ?? "").toLowerCase()
+
+            if (normalizedPrompt.length > 0 && normalizedGuess === normalizedPrompt) {
                 guessedCorrectly.add(playerId)
                 console.log(`player ${playerId} guessed the prompt!`)
 
@@ -370,6 +382,11 @@ wss.on("connection", (socket) => {
 
                 socket.send(JSON.stringify(correctMsg))
 
+                broadcast({
+                    type: "system message",
+                    text: `Player ${playerId} guessed the word!`
+                })
+
                 if (guessedCorrectly.size === players.size - 1) {
                     // subtract 1 to disregard the selected drawer
                     console.log("all players already guessed")
@@ -387,6 +404,13 @@ wss.on("connection", (socket) => {
                 }
 
                 socket.send(JSON.stringify(incorrectMsg))
+
+                const leaksPrompt = normalizedPrompt.length > 0
+                    && normalizedGuess.includes(normalizedPrompt)
+
+                if (text.length > 0 && !leaksPrompt) {
+                    broadcast({ type: "chat message", playerId, text })
+                }
             }
         }
         if (msg.type === "request round history") {

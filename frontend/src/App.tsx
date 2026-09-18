@@ -3,6 +3,8 @@ import Leaderboard from "./components/Leaderboard"
 import GuessForm from "./components/GuessForm"
 import DrawingToolbar from "./components/DrawingToolbar"
 import RoundStatus from "./components/RoundStatus"
+import Chat from "./components/Chat"
+import type { ChatEntry } from "./components/Chat"
 
 import styles from "./App.module.css"
 import { useEffect, useRef, useState } from "react"
@@ -28,8 +30,15 @@ const App = () => {
   const [brushColor, setBrushColor] = useState("#000000")
   const [brushSize, setBrushSize] = useState(4)
   const [toolMode, setToolMode] = useState<"draw" | "erase">("draw")
+  const [chatEntries, setChatEntries] = useState<ChatEntry[]>([])
+
+  const nextChatId = useRef(0)
 
   const lastSentBrush = useRef<{ color: string; size: number; mode: "draw" | "erase" } | null>(null)
+
+  const appendChat = (playerId: number | null, text: string) => {
+    setChatEntries((entries) => [...entries, { id: nextChatId.current++, playerId, text }])
+  }
 
   useEffect(() => {
     const newSocket = new WebSocket(WS_URL)
@@ -48,6 +57,7 @@ const App = () => {
         console.log(`player id set to ${data.playerId}`)
       }
       if (data.type === "round started") {
+        setChatEntries([])
         setDrawerId(data.drawerId)
         console.log("round started")
         setEndsAt(data.endsAt)
@@ -88,6 +98,12 @@ const App = () => {
       }
       if (data.type === "correct guess") {
         setGuessedCorrectly(true)
+      }
+      if (data.type === "chat message") {
+        appendChat(data.playerId, data.text)
+      }
+      if (data.type === "system message") {
+        appendChat(null, data.text)
       }
       if (data.type === "leaderboard snapshot") {
         setLeaderboard(data.leaderboard)
@@ -219,7 +235,10 @@ const App = () => {
 
         </main>
 
-        <Leaderboard leaderboard={leaderboard} playerId={playerId} />
+        <div className={styles.sidebar}>
+          <Leaderboard leaderboard={leaderboard} playerId={playerId} />
+          <Chat entries={chatEntries} playerId={playerId} />
+        </div>
 
       </div>
     </div>

@@ -22,11 +22,11 @@ const GuessForm = ({ handleGuess }: guessFormProps) => {
         <form onSubmit={handleSubmit} >
             <input 
                 className={styles.guessBox}
-                placeholder="Enter your guess"
+                placeholder="Guess the word, or chat"
                 value={guess}
                 onChange={handleGuessChange}
             />
-            <button className={styles.primaryButton} type="submit">Guess</button>
+            <button className={styles.primaryButton} type="submit">Send</button>
         </form>
     )
 }
