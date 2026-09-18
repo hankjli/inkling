@@ -1,4 +1,8 @@
 .chat {
+    display: flex;
+    flex-direction: column;
+    height: 440px;
+    box-sizing: border-box;
     border: 2px solid #263238;
     border-radius: 8px;
     padding: 16px;
@@ -6,45 +10,45 @@
 }
 
 .chatTitle {
-    margin: 0 0 14px;
+    margin: 0 0 12px;
+    flex-shrink: 0;
 }
 
 .chatList {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    max-height: 260px;
+    flex: 1;
+    min-height: 0;
     overflow-y: auto;
+    font-size: 14px;
+    line-height: 1.5;
 }
 
-.chatRow {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 8px 12px;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    background: #f8fafc;
-    word-break: break-word;
+.chatLine {
+    margin: 0;
+    padding: 2px 0;
+    overflow-wrap: anywhere;
 }
 
-.currentPlayer {
-    border-color: #2563eb;
-    background: #eff6ff;
+.author {
+    font-weight: 700;
 }
 
-.systemRow {
-    padding: 8px 12px;
-    border-radius: 6px;
-    background: #ecfdf5;
-    color: #065f46;
+.systemLine {
+    margin: 0;
+    padding: 2px 0;
+    color: #047857;
     font-style: italic;
-    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+
+.emptyState {
+    margin: 0;
+    color: #94a3b8;
+    font-style: italic;
 }
 
 @media (max-width: 850px) {
     .chat {
         width: 100%;
-        box-sizing: border-box;
+        height: 320px;
     }
 }
