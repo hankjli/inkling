@@ -54,6 +54,17 @@ type IncorrectGuessMessage = {
     type: "incorrect guess";
 }
 
+type ChatMessage = {
+    type: "chat message";
+    playerId: number;
+    text: string;
+}
+
+type SystemMessage = {
+    type: "system message";
+    text: string;
+}
+
 type LeaderBoardSnapshotMessage = {
     type: "leaderboard snapshot",
     leaderboard: [number, number][]
@@ -70,4 +81,4 @@ type RequestRoundHistoryMessage = {
 }
 
 export type ClientMessage = StrokeStartMessage | DrawMessage | BrushStateMessage | StartGameMessage | PlayerGuessMessage | RequestRoundHistoryMessage
-export type ServerMessage = ConnectionMessage | StrokeStartMessage | DrawMessage | BrushStateMessage | RoundStartedMessage | RoundEndedMessage | DrawerPromptMessage | CorrectGuessMessage | IncorrectGuessMessage | LeaderBoardSnapshotMessage | GameEndedMessage | StartGameMessage
+export type ServerMessage = ChatMessage | SystemMessage | ConnectionMessage | StrokeStartMessage | DrawMessage | BrushStateMessage | RoundStartedMessage | RoundEndedMessage | DrawerPromptMessage | CorrectGuessMessage | IncorrectGuessMessage | LeaderBoardSnapshotMessage | GameEndedMessage | StartGameMessage
