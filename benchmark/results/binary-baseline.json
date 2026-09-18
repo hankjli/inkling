@@ -1,0 +1,27 @@
+{
+  "protocol": "binary",
+  "tracePoints": 600,
+  "messageRate": 60,
+  "durationSeconds": 10.016666666666667,
+  "messages": 601,
+  "json": {
+    "totalBytes": 18563,
+    "averageBytesPerMessage": 30.88685524126456,
+    "bytesPerSecond": 1853.2113144758735
+  },
+  "binary": {
+    "totalBytes": 3006,
+    "averageBytesPerMessage": 5.001663893510815,
+    "minimumMessageBytes": 5,
+    "maximumMessageBytes": 6,
+    "bytesPerSecond": 300.0998336106489,
+    "reductionVsJsonPercent": 83.80649679469914
+  },
+  "binaryDeflate": {
+    "totalBytes": 4067,
+    "averageBytesPerMessage": 6.767054908485857,
+    "bytesPerSecond": 406.02329450915136,
+    "reductionVsJsonPercent": 78.09082583634111,
+    "reductionVsBinaryPercent": -35.296074517631396
+  }
+}

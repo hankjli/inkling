@@ -7,8 +7,12 @@
     "baseline:deflate": "node --import tsx src/deflateBaseline.ts",
     "baseline:json": "node --import tsx src/jsonBaseline.ts",
     "baseline:suite": "node --import tsx src/jsonBaselineSuite.ts",
+    "baseline:binary": "node --import tsx src/binaryBaseline.ts",
     "live:json": "node --import tsx src/liveJsonBenchmark.ts",
-    "typecheck": "tsc --noEmit"
+    "test:protocol": "node --import tsx src/protocolTest.ts",
+    "typecheck": "tsc --noEmit",
+    "test:replay": "node --import tsx src/replayTest.ts",
+    "baseline:memory": "node --expose-gc --import tsx src/memoryBaseline.ts"
   },
   "dependencies": {
     "ws": "^8.21.3"

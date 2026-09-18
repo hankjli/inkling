@@ -1,5 +1,4 @@
-import type { DrawMessage } from "../../shared/message.ts"
-import { createDrawingMessages } from "./drawingWorkload.ts"
+import { createDrawingMessages, type DrawingMessage } from "./drawingWorkload.ts"
 
 const DEFAULT_POINT_COUNT = 600
 const DEFAULT_MESSAGE_RATE = 60
@@ -27,7 +26,7 @@ if (!Number.isInteger(pointCount)) {
   throw new Error("POINTS must be an integer")
 }
 
-const messages: DrawMessage[] = createDrawingMessages(pointCount)
+const messages: DrawingMessage[] = createDrawingMessages(pointCount)
 
 const messageSizes = messages.map((message) =>
   Buffer.byteLength(JSON.stringify(message), "utf8"),
@@ -35,20 +34,22 @@ const messageSizes = messages.map((message) =>
 
 const totalBytes = messageSizes.reduce((sum, size) => sum + size, 0)
 const durationSeconds = messages.length / messageRate
-const moveMessageSizes = messageSizes.slice(1)
+
+const drawMessageSizes = messageSizes.slice(2)
 
 const result = {
   protocol: "json",
-  tracePoints: messages.length,
+  tracePoints: pointCount,
   messageRate,
   durationSeconds,
   messages: messages.length,
   totalBytes,
   averageBytesPerMessage: totalBytes / messages.length,
-  startMessageBytes: messageSizes[0]!,
-  averageMoveMessageBytes:
-    moveMessageSizes.reduce((sum, size) => sum + size, 0) /
-    moveMessageSizes.length,
+  brushStateMessageBytes: messageSizes[0]!,
+  strokeStartMessageBytes: messageSizes[1]!,
+  averageDrawMessageBytes:
+    drawMessageSizes.reduce((sum, size) => sum + size, 0) /
+    drawMessageSizes.length,
   minimumMessageBytes: Math.min(...messageSizes),
   maximumMessageBytes: Math.max(...messageSizes),
   bytesPerSecond: totalBytes / durationSeconds,
@@ -71,9 +72,10 @@ if (process.argv.includes("--json")) {
   console.log(
     `Average message size:     ${format.format(result.averageBytesPerMessage)} bytes`,
   )
-  console.log(`Stroke-start message:      ${format.format(result.startMessageBytes)} bytes`)
+  console.log(`Brush-state message:       ${format.format(result.brushStateMessageBytes)} bytes`)
+  console.log(`Stroke-start message:      ${format.format(result.strokeStartMessageBytes)} bytes`)
   console.log(
-    `Average move message:     ${format.format(result.averageMoveMessageBytes)} bytes`,
+    `Average draw message:     ${format.format(result.averageDrawMessageBytes)} bytes`,
   )
   console.log(
     `Message-size range:       ${format.format(result.minimumMessageBytes)}-${format.format(result.maximumMessageBytes)} bytes`,

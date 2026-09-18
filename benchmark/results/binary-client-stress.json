@@ -1,0 +1,1374 @@
+{
+  "schemaVersion": 1,
+  "benchmark": "inkling-binary-websocket-baseline",
+  "generatedAt": "2026-09-17T05:11:56.109Z",
+  "repository": {
+    "commit": "6f75ddf8dc2df3b92c8590200e5f6452866df6ca",
+    "branch": "main",
+    "dirty": true
+  },
+  "environment": {
+    "platform": "darwin",
+    "release": "25.1.0",
+    "architecture": "arm64",
+    "nodeVersion": "v24.17.0",
+    "cpuModel": "Apple M5",
+    "logicalCpuCount": 10,
+    "totalMemoryBytes": 17179869184
+  },
+  "configuration": {
+    "runsPerScenario": 3,
+    "durationSeconds": 5,
+    "clientMatrix": [
+      8,
+      16,
+      32,
+      64,
+      128,
+      256
+    ],
+    "messageRateMatrix": [
+      60
+    ]
+  },
+  "scenarios": [
+    {
+      "clients": 8,
+      "messageRate": 60,
+      "pointCount": 300,
+      "trials": [
+        {
+          "protocol": "binary",
+          "serverUrl": "ws://127.0.0.1:3101/",
+          "clients": 8,
+          "observers": 7,
+          "drawerId": 6,
+          "targetMessageRate": 60,
+          "achievedSourceMessageRate": 59.99869189695805,
+          "targetDurationSeconds": 5.016666666666667,
+          "actualDurationSeconds": 5.016776041,
+          "sentMessages": 301,
+          "sentApplicationBytes": 1506,
+          "expectedDeliveries": 2107,
+          "receivedMessages": 2107,
+          "receivedApplicationBytes": 10542,
+          "deliveryCompletionPercent": 100,
+          "aggregateDeliveryRate": 419.9908432787064,
+          "latencyMs": {
+            "minimum": 0.11612499999955617,
+            "average": 0.4371385605125765,
+            "p50": 0.40987500000028376,
+            "p95": 0.7705829999999878,
+            "p99": 0.9343339999999216,
+            "maximum": 1.192792000000054
+          },
+          "serverResources": {
+            "serverIdle": {
+              "samples": 4,
+              "averageCpuPercent": 1.1858553134705525,
+              "peakCpuPercent": 3.8862674034575178,
+              "averageRssBytes": 77778944,
+              "peakRssBytes": 77791232,
+              "averageHeapUsedBytes": 11854936,
+              "peakHeapUsedBytes": 12146880
+            },
+            "clientsConnected": {
+              "samples": 4,
+              "averageCpuPercent": 2.269802095173492,
+              "peakCpuPercent": 8.15142988199525,
+              "averageRssBytes": 78413824,
+              "peakRssBytes": 78413824,
+              "averageHeapUsedBytes": 12302222,
+              "peakHeapUsedBytes": 12311872
+            },
+            "drawing": {
+              "samples": 49,
+              "averageCpuPercent": 2.562704050438993,
+              "peakCpuPercent": 5.979672212236395,
+              "averageRssBytes": 78309167.02040817,
+              "peakRssBytes": 80740352,
+              "averageHeapUsedBytes": 12968441.795918368,
+              "peakHeapUsedBytes": 13992648
+            },
+            "historyStored": {
+              "samples": 4,
+              "averageCpuPercent": 0.2811132715641163,
+              "peakCpuPercent": 0.8485219090166551,
+              "averageRssBytes": 76746752,
+              "peakRssBytes": 76791808,
+              "averageHeapUsedBytes": 14055500,
+              "peakHeapUsedBytes": 14058152
+            }
+          }
+        },
+        {
+          "protocol": "binary",
+          "serverUrl": "ws://127.0.0.1:3101/",
+          "clients": 8,
+          "observers": 7,
+          "drawerId": 6,
+          "targetMessageRate": 60,
+          "achievedSourceMessageRate": 59.996942854780194,
+          "targetDurationSeconds": 5.016666666666667,
+          "actualDurationSeconds": 5.016922291000001,
+          "sentMessages": 301,
+          "sentApplicationBytes": 1506,
+          "expectedDeliveries": 2107,
+          "receivedMessages": 2107,
+          "receivedApplicationBytes": 10542,
+          "deliveryCompletionPercent": 100,
+          "aggregateDeliveryRate": 419.9785999834614,
+          "latencyMs": {
+            "minimum": 0.1632919999999558,
+            "average": 0.4921512083530877,
+            "p50": 0.44829100000015387,
+            "p95": 0.8108330000000024,
+            "p99": 1.2568750000000364,
+            "maximum": 7.468000000000075
+          },
+          "serverResources": {
+            "serverIdle": {
+              "samples": 4,
+              "averageCpuPercent": 0.7171067893107649,
+              "peakCpuPercent": 2.2012247351593626,
+              "averageRssBytes": 77103104,
+              "peakRssBytes": 77103104,
+              "averageHeapUsedBytes": 11851176,
+              "peakHeapUsedBytes": 11951272
+            },
+            "clientsConnected": {
+              "samples": 4,
+              "averageCpuPercent": 1.9002828216988308,
+              "peakCpuPercent": 7.1290618362936975,
+              "averageRssBytes": 77615104,
+              "peakRssBytes": 77627392,
+              "averageHeapUsedBytes": 12362406,
+              "peakHeapUsedBytes": 12372056
+            },
+            "drawing": {
+              "samples": 49,
+              "averageCpuPercent": 2.692146697107759,
+              "peakCpuPercent": 8.57447460045407,
+              "averageRssBytes": 74522456.81632653,
+              "peakRssBytes": 78299136,
+              "averageHeapUsedBytes": 12947815.346938776,
+              "peakHeapUsedBytes": 13997832
+            },
+            "historyStored": {
+              "samples": 4,
+              "averageCpuPercent": 0.5918989629229185,
+              "peakCpuPercent": 2.024652610630823,
+              "averageRssBytes": 75735040,
+              "peakRssBytes": 75743232,
+              "averageHeapUsedBytes": 14060698,
+              "peakHeapUsedBytes": 14063360
+            }
+          }
+        },
+        {
+          "protocol": "binary",
+          "serverUrl": "ws://127.0.0.1:3101/",
+          "clients": 8,
+          "observers": 7,
+          "drawerId": 6,
+          "targetMessageRate": 60,
+          "achievedSourceMessageRate": 59.99142979972904,
+          "targetDurationSeconds": 5.016666666666667,
+          "actualDurationSeconds": 5.017383333,
+          "sentMessages": 301,
+          "sentApplicationBytes": 1506,
+          "expectedDeliveries": 2107,
+          "receivedMessages": 2107,
+          "receivedApplicationBytes": 10542,
+          "deliveryCompletionPercent": 100,
+          "aggregateDeliveryRate": 419.9400085981033,
+          "latencyMs": {
+            "minimum": 0.10662499999943975,
+            "average": 0.42186785619362227,
+            "p50": 0.39733300000011695,
+            "p95": 0.7205839999996897,
+            "p99": 0.9382089999999152,
+            "maximum": 1.3607500000000528
+          },
+          "serverResources": {
+            "serverIdle": {
+              "samples": 4,
+              "averageCpuPercent": 0.7395362627464623,
+              "peakCpuPercent": 2.3797734296977238,
+              "averageRssBytes": 78905344,
+              "peakRssBytes": 78905344,
+              "averageHeapUsedBytes": 11757308,
+              "peakHeapUsedBytes": 11883216
+            },
+            "clientsConnected": {
+              "samples": 4,
+              "averageCpuPercent": 2.3456365798267207,
+              "peakCpuPercent": 8.607100612087812,
+              "averageRssBytes": 79400960,
+              "peakRssBytes": 79413248,
+              "averageHeapUsedBytes": 12259746,
+              "peakHeapUsedBytes": 12269392
+            },
+            "drawing": {
+              "samples": 49,
+              "averageCpuPercent": 2.4473367202970984,
+              "peakCpuPercent": 7.114871436563443,
+              "averageRssBytes": 81037604.57142857,
+              "peakRssBytes": 82182144,
+              "averageHeapUsedBytes": 12915009.632653061,
+              "peakHeapUsedBytes": 13934256
+            },
+            "historyStored": {
+              "samples": 4,
+              "averageCpuPercent": 0.259102817896725,
+              "peakCpuPercent": 0.693379074127273,
+              "averageRssBytes": 74723328,
+              "peakRssBytes": 76087296,
+              "averageHeapUsedBytes": 13997124,
+              "peakHeapUsedBytes": 13999776
+            }
+          }
+        }
+      ],
+      "summary": {
+        "trials": 3,
+        "minimumDeliveryCompletionPercent": 100,
+        "medianSourceMessageRate": 59.996942854780194,
+        "medianAggregateDeliveryRate": 419.9785999834614,
+        "medianLatencyMs": {
+          "average": 0.4371385605125765,
+          "p50": 0.40987500000028376,
+          "p95": 0.7705829999999878,
+          "p99": 0.9382089999999152,
+          "maximum": 1.3607500000000528
+        },
+        "worstTrialP99LatencyMs": 1.2568750000000364,
+        "worstObservedLatencyMs": 7.468000000000075,
+        "medianServerResources": {
+          "idleRssBytes": 77778944,
+          "connectedRssBytes": 78413824,
+          "peakDrawingRssBytes": 80740352,
+          "averageDrawingCpuPercent": 2.562704050438993,
+          "peakDrawingCpuPercent": 7.114871436563443,
+          "idleHeapUsedBytes": 11851176,
+          "storedHistoryHeapUsedBytes": 14055500
+        }
+      }
+    },
+    {
+      "clients": 16,
+      "messageRate": 60,
+      "pointCount": 300,
+      "trials": [
+        {
+          "protocol": "binary",
+          "serverUrl": "ws://127.0.0.1:3101/",
+          "clients": 16,
+          "observers": 15,
+          "drawerId": 2,
+          "targetMessageRate": 60,
+          "achievedSourceMessageRate": 59.97705230555074,
+          "targetDurationSeconds": 5.016666666666667,
+          "actualDurationSeconds": 5.018586083,
+          "sentMessages": 301,
+          "sentApplicationBytes": 1506,
+          "expectedDeliveries": 4515,
+          "receivedMessages": 4515,
+          "receivedApplicationBytes": 22590,
+          "deliveryCompletionPercent": 100,
+          "aggregateDeliveryRate": 899.6557845832612,
+          "latencyMs": {
+            "minimum": 0.09233300000050804,
+            "average": 0.43768818028793216,
+            "p50": 0.41274999999996,
+            "p95": 0.7328750000001492,
+            "p99": 0.9833340000000135,
+            "maximum": 2.2538330000002134
+          },
+          "serverResources": {
+            "serverIdle": {
+              "samples": 4,
+              "averageCpuPercent": 1.3535438681408567,
+              "peakCpuPercent": 4.737612848200061,
+              "averageRssBytes": 79216640,
+              "peakRssBytes": 79216640,
+              "averageHeapUsedBytes": 11844762,
+              "peakHeapUsedBytes": 11854864
+            },
+            "clientsConnected": {
+              "samples": 4,
+              "averageCpuPercent": 3.0855468041177256,
+              "peakCpuPercent": 11.690281727488841,
+              "averageRssBytes": 80281600,
+              "peakRssBytes": 80281600,
+              "averageHeapUsedBytes": 12986172,
+              "peakHeapUsedBytes": 13423552
+            },
+            "drawing": {
+              "samples": 50,
+              "averageCpuPercent": 3.0592499864986307,
+              "peakCpuPercent": 8.99500567518119,
+              "averageRssBytes": 82989219.84,
+              "peakRssBytes": 83902464,
+              "averageHeapUsedBytes": 13381592.8,
+              "peakHeapUsedBytes": 14913000
+            },
+            "historyStored": {
+              "samples": 4,
+              "averageCpuPercent": 0.08567925495752592,
+              "peakCpuPercent": 0.10180430839786705,
+              "averageRssBytes": 83902464,
+              "peakRssBytes": 83902464,
+              "averageHeapUsedBytes": 14917422,
+              "peakHeapUsedBytes": 14920080
+            }
+          }
+        },
+        {
+          "protocol": "binary",
+          "serverUrl": "ws://127.0.0.1:3101/",
+          "clients": 16,
+          "observers": 15,
+          "drawerId": 6,
+          "targetMessageRate": 60,
+          "achievedSourceMessageRate": 60.00166001270351,
+          "targetDurationSeconds": 5.016666666666667,
+          "actualDurationSeconds": 5.0165278749999995,
+          "sentMessages": 301,
+          "sentApplicationBytes": 1506,
+          "expectedDeliveries": 4515,
+          "receivedMessages": 4515,
+          "receivedApplicationBytes": 22590,
+          "deliveryCompletionPercent": 100,
+          "aggregateDeliveryRate": 900.0249001905527,
+          "latencyMs": {
+            "minimum": 0.13470799999959127,
+            "average": 0.48730372580288034,
+            "p50": 0.4514580000004571,
+            "p95": 0.8210410000001502,
+            "p99": 1.0671250000000327,
+            "maximum": 5.5502500000000055
+          },
+          "serverResources": {
+            "serverIdle": {
+              "samples": 4,
+              "averageCpuPercent": 0.8035586595404366,
+              "peakCpuPercent": 2.31657745003084,
+              "averageRssBytes": 78659584,
+              "peakRssBytes": 78659584,
+              "averageHeapUsedBytes": 11791012,
+              "peakHeapUsedBytes": 11968752
+            },
+            "clientsConnected": {
+              "samples": 4,
+              "averageCpuPercent": 3.3263289163834195,
+              "peakCpuPercent": 12.716406285651512,
+              "averageRssBytes": 79659008,
+              "peakRssBytes": 79659008,
+              "averageHeapUsedBytes": 12810254,
+              "peakHeapUsedBytes": 13058136
+            },
+            "drawing": {
+              "samples": 50,
+              "averageCpuPercent": 3.4656069112318972,
+              "peakCpuPercent": 9.410801623629176,
+              "averageRssBytes": 82395136,
+              "peakRssBytes": 83345408,
+              "averageHeapUsedBytes": 13307355.04,
+              "peakHeapUsedBytes": 14772520
+            },
+            "historyStored": {
+              "samples": 4,
+              "averageCpuPercent": 0.13851002816670893,
+              "peakCpuPercent": 0.15791928082296158,
+              "averageRssBytes": 83312640,
+              "peakRssBytes": 83312640,
+              "averageHeapUsedBytes": 14776936,
+              "peakHeapUsedBytes": 14779600
+            }
+          }
+        },
+        {
+          "protocol": "binary",
+          "serverUrl": "ws://127.0.0.1:3101/",
+          "clients": 16,
+          "observers": 15,
+          "drawerId": 1,
+          "targetMessageRate": 60,
+          "achievedSourceMessageRate": 59.994852605087615,
+          "targetDurationSeconds": 5.016666666666667,
+          "actualDurationSeconds": 5.0170970829999995,
+          "sentMessages": 301,
+          "sentApplicationBytes": 1506,
+          "expectedDeliveries": 4515,
+          "receivedMessages": 4515,
+          "receivedApplicationBytes": 22590,
+          "deliveryCompletionPercent": 100,
+          "aggregateDeliveryRate": 899.9227890763143,
+          "latencyMs": {
+            "minimum": 0.07783399999971152,
+            "average": 0.45104740310076913,
+            "p50": 0.4216659999992771,
+            "p95": 0.822208000000046,
+            "p99": 1.1375420000001668,
+            "maximum": 1.6410409999998592
+          },
+          "serverResources": {
+            "serverIdle": {
+              "samples": 4,
+              "averageCpuPercent": 0.7064463391165247,
+              "peakCpuPercent": 2.4038723549724783,
+              "averageRssBytes": 79167488,
+              "peakRssBytes": 79167488,
+              "averageHeapUsedBytes": 11858420,
+              "peakHeapUsedBytes": 12207600
+            },
+            "clientsConnected": {
+              "samples": 4,
+              "averageCpuPercent": 3.3704700439759,
+              "peakCpuPercent": 13.084838644247917,
+              "averageRssBytes": 74633216,
+              "peakRssBytes": 79986688,
+              "averageHeapUsedBytes": 12786672,
+              "peakHeapUsedBytes": 12932920
+            },
+            "drawing": {
+              "samples": 50,
+              "averageCpuPercent": 3.208455029609825,
+              "peakCpuPercent": 7.882653570501687,
+              "averageRssBytes": 74334208,
+              "peakRssBytes": 75776000,
+              "averageHeapUsedBytes": 13313312.8,
+              "peakHeapUsedBytes": 14781616
+            },
+            "historyStored": {
+              "samples": 4,
+              "averageCpuPercent": 0.10887064626244808,
+              "peakCpuPercent": 0.18608062755445506,
+              "averageRssBytes": 72957952,
+              "peakRssBytes": 72957952,
+              "averageHeapUsedBytes": 14786042,
+              "peakHeapUsedBytes": 14788704
+            }
+          }
+        }
+      ],
+      "summary": {
+        "trials": 3,
+        "minimumDeliveryCompletionPercent": 100,
+        "medianSourceMessageRate": 59.994852605087615,
+        "medianAggregateDeliveryRate": 899.9227890763143,
+        "medianLatencyMs": {
+          "average": 0.45104740310076913,
+          "p50": 0.4216659999992771,
+          "p95": 0.8210410000001502,
+          "p99": 1.0671250000000327,
+          "maximum": 2.2538330000002134
+        },
+        "worstTrialP99LatencyMs": 1.1375420000001668,
+        "worstObservedLatencyMs": 5.5502500000000055,
+        "medianServerResources": {
+          "idleRssBytes": 79167488,
+          "connectedRssBytes": 79659008,
+          "peakDrawingRssBytes": 83345408,
+          "averageDrawingCpuPercent": 3.208455029609825,
+          "peakDrawingCpuPercent": 8.99500567518119,
+          "idleHeapUsedBytes": 11844762,
+          "storedHistoryHeapUsedBytes": 14786042
+        }
+      }
+    },
+    {
+      "clients": 32,
+      "messageRate": 60,
+      "pointCount": 300,
+      "trials": [
+        {
+          "protocol": "binary",
+          "serverUrl": "ws://127.0.0.1:3101/",
+          "clients": 32,
+          "observers": 31,
+          "drawerId": 24,
+          "targetMessageRate": 60,
+          "achievedSourceMessageRate": 59.99610423569034,
+          "targetDurationSeconds": 5.016666666666667,
+          "actualDurationSeconds": 5.016992417,
+          "sentMessages": 301,
+          "sentApplicationBytes": 1506,
+          "expectedDeliveries": 9331,
+          "receivedMessages": 9331,
+          "receivedApplicationBytes": 46686,
+          "deliveryCompletionPercent": 100,
+          "aggregateDeliveryRate": 1859.8792313064005,
+          "latencyMs": {
+            "minimum": 0.12208399999963149,
+            "average": 0.8190773524809674,
+            "p50": 0.7887089999999262,
+            "p95": 1.3715419999999767,
+            "p99": 1.722250000000031,
+            "maximum": 2.5953749999998763
+          },
+          "serverResources": {
+            "serverIdle": {
+              "samples": 4,
+              "averageCpuPercent": 0.754114281138789,
+              "peakCpuPercent": 2.4221440432716776,
+              "averageRssBytes": 78938112,
+              "peakRssBytes": 78938112,
+              "averageHeapUsedBytes": 11859534,
+              "peakHeapUsedBytes": 12181280
+            },
+            "clientsConnected": {
+              "samples": 4,
+              "averageCpuPercent": 6.991825623276241,
+              "peakCpuPercent": 27.33449492776719,
+              "averageRssBytes": 82239488,
+              "peakRssBytes": 82247680,
+              "averageHeapUsedBytes": 11693834,
+              "peakHeapUsedBytes": 11697288
+            },
+            "drawing": {
+              "samples": 50,
+              "averageCpuPercent": 6.097975378113648,
+              "peakCpuPercent": 13.077264651010054,
+              "averageRssBytes": 83828080.64,
+              "peakRssBytes": 84230144,
+              "averageHeapUsedBytes": 13431598.08,
+              "peakHeapUsedBytes": 15133576
+            },
+            "historyStored": {
+              "samples": 4,
+              "averageCpuPercent": 0.35115904108602236,
+              "peakCpuPercent": 1.036596096678238,
+              "averageRssBytes": 84230144,
+              "peakRssBytes": 84230144,
+              "averageHeapUsedBytes": 12695614,
+              "peakHeapUsedBytes": 12698272
+            }
+          }
+        },
+        {
+          "protocol": "binary",
+          "serverUrl": "ws://127.0.0.1:3101/",
+          "clients": 32,
+          "observers": 31,
+          "drawerId": 13,
+          "targetMessageRate": 60,
+          "achievedSourceMessageRate": 59.99485708936826,
+          "targetDurationSeconds": 5.016666666666667,
+          "actualDurationSeconds": 5.017096708,
+          "sentMessages": 301,
+          "sentApplicationBytes": 1506,
+          "expectedDeliveries": 9331,
+          "receivedMessages": 9331,
+          "receivedApplicationBytes": 46686,
+          "deliveryCompletionPercent": 100,
+          "aggregateDeliveryRate": 1859.840569770416,
+          "latencyMs": {
+            "minimum": 0.10591699999986304,
+            "average": 0.7945151750080303,
+            "p50": 0.766582999999855,
+            "p95": 1.3379159999999501,
+            "p99": 1.5930419999999685,
+            "maximum": 2.1795420000003105
+          },
+          "serverResources": {
+            "serverIdle": {
+              "samples": 4,
+              "averageCpuPercent": 0.9082776342294426,
+              "peakCpuPercent": 2.6951228870093,
+              "averageRssBytes": 79101952,
+              "peakRssBytes": 79101952,
+              "averageHeapUsedBytes": 11829448,
+              "peakHeapUsedBytes": 12091112
+            },
+            "clientsConnected": {
+              "samples": 4,
+              "averageCpuPercent": 7.044880685106308,
+              "peakCpuPercent": 27.440700293730195,
+              "averageRssBytes": 82231296,
+              "peakRssBytes": 82231296,
+              "averageHeapUsedBytes": 11707208,
+              "peakHeapUsedBytes": 11710672
+            },
+            "drawing": {
+              "samples": 50,
+              "averageCpuPercent": 5.960279804926107,
+              "peakCpuPercent": 14.610701111090476,
+              "averageRssBytes": 83789742.08,
+              "peakRssBytes": 84148224,
+              "averageHeapUsedBytes": 13473751.04,
+              "peakHeapUsedBytes": 15230096
+            },
+            "historyStored": {
+              "samples": 4,
+              "averageCpuPercent": 0.13969273713574967,
+              "peakCpuPercent": 0.16455418578514527,
+              "averageRssBytes": 84148224,
+              "peakRssBytes": 84148224,
+              "averageHeapUsedBytes": 12761864,
+              "peakHeapUsedBytes": 12764528
+            }
+          }
+        },
+        {
+          "protocol": "binary",
+          "serverUrl": "ws://127.0.0.1:3101/",
+          "clients": 32,
+          "observers": 31,
+          "drawerId": 18,
+          "targetMessageRate": 60,
+          "achievedSourceMessageRate": 59.99754926156786,
+          "targetDurationSeconds": 5.016666666666667,
+          "actualDurationSeconds": 5.016871584,
+          "sentMessages": 301,
+          "sentApplicationBytes": 1506,
+          "expectedDeliveries": 9331,
+          "receivedMessages": 9331,
+          "receivedApplicationBytes": 46686,
+          "deliveryCompletionPercent": 100,
+          "aggregateDeliveryRate": 1859.9240271086037,
+          "latencyMs": {
+            "minimum": 0.14383300000008603,
+            "average": 0.8030440028935752,
+            "p50": 0.7602090000000317,
+            "p95": 1.3464159999998628,
+            "p99": 1.9521670000003724,
+            "maximum": 4.811625000000049
+          },
+          "serverResources": {
+            "serverIdle": {
+              "samples": 4,
+              "averageCpuPercent": 0.8600003665344675,
+              "peakCpuPercent": 2.6958866832729056,
+              "averageRssBytes": 79327232,
+              "peakRssBytes": 79331328,
+              "averageHeapUsedBytes": 11961732,
+              "peakHeapUsedBytes": 12292456
+            },
+            "clientsConnected": {
+              "samples": 4,
+              "averageCpuPercent": 6.646289437635901,
+              "peakCpuPercent": 25.97311215599463,
+              "averageRssBytes": 82640896,
+              "peakRssBytes": 82640896,
+              "averageHeapUsedBytes": 11724226,
+              "peakHeapUsedBytes": 11727696
+            },
+            "drawing": {
+              "samples": 50,
+              "averageCpuPercent": 5.959643699086929,
+              "peakCpuPercent": 11.25401748135348,
+              "averageRssBytes": 84255047.68,
+              "peakRssBytes": 84623360,
+              "averageHeapUsedBytes": 13440278.24,
+              "peakHeapUsedBytes": 15057520
+            },
+            "historyStored": {
+              "samples": 4,
+              "averageCpuPercent": 0.1328167139393364,
+              "peakCpuPercent": 0.13528782034464762,
+              "averageRssBytes": 84623360,
+              "peakRssBytes": 84623360,
+              "averageHeapUsedBytes": 12859196,
+              "peakHeapUsedBytes": 12861848
+            }
+          }
+        }
+      ],
+      "summary": {
+        "trials": 3,
+        "minimumDeliveryCompletionPercent": 100,
+        "medianSourceMessageRate": 59.99610423569034,
+        "medianAggregateDeliveryRate": 1859.8792313064005,
+        "medianLatencyMs": {
+          "average": 0.8030440028935752,
+          "p50": 0.766582999999855,
+          "p95": 1.3464159999998628,
+          "p99": 1.722250000000031,
+          "maximum": 2.5953749999998763
+        },
+        "worstTrialP99LatencyMs": 1.9521670000003724,
+        "worstObservedLatencyMs": 4.811625000000049,
+        "medianServerResources": {
+          "idleRssBytes": 79101952,
+          "connectedRssBytes": 82239488,
+          "peakDrawingRssBytes": 84230144,
+          "averageDrawingCpuPercent": 5.960279804926107,
+          "peakDrawingCpuPercent": 13.077264651010054,
+          "idleHeapUsedBytes": 11859534,
+          "storedHistoryHeapUsedBytes": 12761864
+        }
+      }
+    },
+    {
+      "clients": 64,
+      "messageRate": 60,
+      "pointCount": 300,
+      "trials": [
+        {
+          "protocol": "binary",
+          "serverUrl": "ws://127.0.0.1:3101/",
+          "clients": 64,
+          "observers": 63,
+          "drawerId": 39,
+          "targetMessageRate": 60,
+          "achievedSourceMessageRate": 59.98775682567547,
+          "targetDurationSeconds": 5.016666666666667,
+          "actualDurationSeconds": 5.017690541,
+          "sentMessages": 301,
+          "sentApplicationBytes": 1506,
+          "expectedDeliveries": 18963,
+          "receivedMessages": 18963,
+          "receivedApplicationBytes": 94878,
+          "deliveryCompletionPercent": 100,
+          "aggregateDeliveryRate": 3779.2286800175543,
+          "latencyMs": {
+            "minimum": 0.11058400000001711,
+            "average": 1.0992721304645685,
+            "p50": 1.04300000000012,
+            "p95": 2.0192500000000564,
+            "p99": 2.391832999999906,
+            "maximum": 3.188583000000108
+          },
+          "serverResources": {
+            "serverIdle": {
+              "samples": 4,
+              "averageCpuPercent": 0.9227404693642722,
+              "peakCpuPercent": 2.923279997424423,
+              "averageRssBytes": 79413248,
+              "peakRssBytes": 79413248,
+              "averageHeapUsedBytes": 11882996,
+              "peakHeapUsedBytes": 12103104
+            },
+            "clientsConnected": {
+              "samples": 4,
+              "averageCpuPercent": 11.013896329293297,
+              "peakCpuPercent": 42.9823576375992,
+              "averageRssBytes": 85819392,
+              "peakRssBytes": 85819392,
+              "averageHeapUsedBytes": 11859504,
+              "peakHeapUsedBytes": 11868712
+            },
+            "drawing": {
+              "samples": 50,
+              "averageCpuPercent": 8.64695812810031,
+              "peakCpuPercent": 18.10708505107501,
+              "averageRssBytes": 86327296,
+              "peakRssBytes": 86605824,
+              "averageHeapUsedBytes": 13740620.8,
+              "peakHeapUsedBytes": 15456328
+            },
+            "historyStored": {
+              "samples": 4,
+              "averageCpuPercent": 0.5517950433330896,
+              "peakCpuPercent": 1.7777748500930046,
+              "averageRssBytes": 86605824,
+              "peakRssBytes": 86605824,
+              "averageHeapUsedBytes": 14806638,
+              "peakHeapUsedBytes": 14809176
+            }
+          }
+        },
+        {
+          "protocol": "binary",
+          "serverUrl": "ws://127.0.0.1:3101/",
+          "clients": 64,
+          "observers": 63,
+          "drawerId": 42,
+          "targetMessageRate": 60,
+          "achievedSourceMessageRate": 59.987070398803795,
+          "targetDurationSeconds": 5.016666666666667,
+          "actualDurationSeconds": 5.017747958,
+          "sentMessages": 301,
+          "sentApplicationBytes": 1506,
+          "expectedDeliveries": 18963,
+          "receivedMessages": 18963,
+          "receivedApplicationBytes": 94878,
+          "deliveryCompletionPercent": 100,
+          "aggregateDeliveryRate": 3779.1854351246393,
+          "latencyMs": {
+            "minimum": 0.08595800000011877,
+            "average": 1.0919097776195563,
+            "p50": 1.018207999999504,
+            "p95": 1.9922919999999067,
+            "p99": 2.284958000000188,
+            "maximum": 8.001832999999806
+          },
+          "serverResources": {
+            "serverIdle": {
+              "samples": 4,
+              "averageCpuPercent": 0.7911874078523331,
+              "peakCpuPercent": 2.4338610879281797,
+              "averageRssBytes": 79147008,
+              "peakRssBytes": 79151104,
+              "averageHeapUsedBytes": 11916414,
+              "peakHeapUsedBytes": 12167704
+            },
+            "clientsConnected": {
+              "samples": 4,
+              "averageCpuPercent": 11.056318232546769,
+              "peakCpuPercent": 43.359966306192476,
+              "averageRssBytes": 85557248,
+              "peakRssBytes": 85557248,
+              "averageHeapUsedBytes": 11829260,
+              "peakHeapUsedBytes": 11838472
+            },
+            "drawing": {
+              "samples": 50,
+              "averageCpuPercent": 8.504284872546082,
+              "peakCpuPercent": 16.56740622764847,
+              "averageRssBytes": 86026813.44,
+              "peakRssBytes": 86179840,
+              "averageHeapUsedBytes": 13801863.52,
+              "peakHeapUsedBytes": 15385888
+            },
+            "historyStored": {
+              "samples": 4,
+              "averageCpuPercent": 0.4437734128254194,
+              "peakCpuPercent": 1.3194280824890565,
+              "averageRssBytes": 78741504,
+              "peakRssBytes": 86179840,
+              "averageHeapUsedBytes": 14842944,
+              "peakHeapUsedBytes": 14845480
+            }
+          }
+        },
+        {
+          "protocol": "binary",
+          "serverUrl": "ws://127.0.0.1:3101/",
+          "clients": 64,
+          "observers": 63,
+          "drawerId": 41,
+          "targetMessageRate": 60,
+          "achievedSourceMessageRate": 59.99721391675242,
+          "targetDurationSeconds": 5.016666666666667,
+          "actualDurationSeconds": 5.016899625,
+          "sentMessages": 301,
+          "sentApplicationBytes": 1506,
+          "expectedDeliveries": 18963,
+          "receivedMessages": 18963,
+          "receivedApplicationBytes": 94878,
+          "deliveryCompletionPercent": 100,
+          "aggregateDeliveryRate": 3779.824476755403,
+          "latencyMs": {
+            "minimum": 0.1185830000003989,
+            "average": 1.1537518789220955,
+            "p50": 1.0851659999998446,
+            "p95": 2.1900000000005093,
+            "p99": 2.6774160000004485,
+            "maximum": 3.2821249999997235
+          },
+          "serverResources": {
+            "serverIdle": {
+              "samples": 4,
+              "averageCpuPercent": 0.8228060501132933,
+              "peakCpuPercent": 2.461503963481614,
+              "averageRssBytes": 78622720,
+              "peakRssBytes": 78626816,
+              "averageHeapUsedBytes": 11739678,
+              "peakHeapUsedBytes": 11829080
+            },
+            "clientsConnected": {
+              "samples": 4,
+              "averageCpuPercent": 11.27219252721075,
+              "peakCpuPercent": 44.0868988415867,
+              "averageRssBytes": 85098496,
+              "peakRssBytes": 85098496,
+              "averageHeapUsedBytes": 11801964,
+              "peakHeapUsedBytes": 11811176
+            },
+            "drawing": {
+              "samples": 50,
+              "averageCpuPercent": 9.006079603476891,
+              "peakCpuPercent": 16.32325274594068,
+              "averageRssBytes": 85602467.84,
+              "peakRssBytes": 85852160,
+              "averageHeapUsedBytes": 13623682.72,
+              "peakHeapUsedBytes": 15215840
+            },
+            "historyStored": {
+              "samples": 4,
+              "averageCpuPercent": 0.858159694162538,
+              "peakCpuPercent": 3.017044106260914,
+              "averageRssBytes": 85868544,
+              "peakRssBytes": 85868544,
+              "averageHeapUsedBytes": 14863526,
+              "peakHeapUsedBytes": 14866064
+            }
+          }
+        }
+      ],
+      "summary": {
+        "trials": 3,
+        "minimumDeliveryCompletionPercent": 100,
+        "medianSourceMessageRate": 59.98775682567547,
+        "medianAggregateDeliveryRate": 3779.2286800175543,
+        "medianLatencyMs": {
+          "average": 1.0992721304645685,
+          "p50": 1.04300000000012,
+          "p95": 2.0192500000000564,
+          "p99": 2.391832999999906,
+          "maximum": 3.2821249999997235
+        },
+        "worstTrialP99LatencyMs": 2.6774160000004485,
+        "worstObservedLatencyMs": 8.001832999999806,
+        "medianServerResources": {
+          "idleRssBytes": 79147008,
+          "connectedRssBytes": 85557248,
+          "peakDrawingRssBytes": 86179840,
+          "averageDrawingCpuPercent": 8.64695812810031,
+          "peakDrawingCpuPercent": 16.56740622764847,
+          "idleHeapUsedBytes": 11882996,
+          "storedHistoryHeapUsedBytes": 14842944
+        }
+      }
+    },
+    {
+      "clients": 128,
+      "messageRate": 60,
+      "pointCount": 300,
+      "trials": [
+        {
+          "protocol": "binary",
+          "serverUrl": "ws://127.0.0.1:3101/",
+          "clients": 128,
+          "observers": 127,
+          "drawerId": 62,
+          "targetMessageRate": 60,
+          "achievedSourceMessageRate": 59.98434777596177,
+          "targetDurationSeconds": 5.016666666666667,
+          "actualDurationSeconds": 5.017975708,
+          "sentMessages": 301,
+          "sentApplicationBytes": 1506,
+          "expectedDeliveries": 38227,
+          "receivedMessages": 38227,
+          "receivedApplicationBytes": 191262,
+          "deliveryCompletionPercent": 100,
+          "aggregateDeliveryRate": 7618.0121675471455,
+          "latencyMs": {
+            "minimum": 0.10345900000038455,
+            "average": 1.7289851436942292,
+            "p50": 1.6873750000004293,
+            "p95": 3.1868749999998727,
+            "p99": 3.6822919999999613,
+            "maximum": 4.923541999999998
+          },
+          "serverResources": {
+            "serverIdle": {
+              "samples": 4,
+              "averageCpuPercent": 0.7613829038031753,
+              "peakCpuPercent": 2.34513359910061,
+              "averageRssBytes": 79269888,
+              "peakRssBytes": 79282176,
+              "averageHeapUsedBytes": 11800694,
+              "peakHeapUsedBytes": 12017256
+            },
+            "clientsConnected": {
+              "samples": 4,
+              "averageCpuPercent": 22.22616237790591,
+              "peakCpuPercent": 88.140211620623,
+              "averageRssBytes": 87183360,
+              "peakRssBytes": 87195648,
+              "averageHeapUsedBytes": 12933532,
+              "peakHeapUsedBytes": 12942712
+            },
+            "drawing": {
+              "samples": 50,
+              "averageCpuPercent": 12.891139384933943,
+              "peakCpuPercent": 27.004171191136088,
+              "averageRssBytes": 87631134.72,
+              "peakRssBytes": 87801856,
+              "averageHeapUsedBytes": 14136583.04,
+              "peakHeapUsedBytes": 15957976
+            },
+            "historyStored": {
+              "samples": 4,
+              "averageCpuPercent": 2.3636645720753937,
+              "peakCpuPercent": 9.162212057924133,
+              "averageRssBytes": 87801856,
+              "peakRssBytes": 87801856,
+              "averageHeapUsedBytes": 15178814,
+              "peakHeapUsedBytes": 15181344
+            }
+          }
+        },
+        {
+          "protocol": "binary",
+          "serverUrl": "ws://127.0.0.1:3101/",
+          "clients": 128,
+          "observers": 127,
+          "drawerId": 34,
+          "targetMessageRate": 60,
+          "achievedSourceMessageRate": 59.98664299940235,
+          "targetDurationSeconds": 5.016666666666667,
+          "actualDurationSeconds": 5.017783709,
+          "sentMessages": 301,
+          "sentApplicationBytes": 1506,
+          "expectedDeliveries": 38227,
+          "receivedMessages": 38227,
+          "receivedApplicationBytes": 191262,
+          "deliveryCompletionPercent": 100,
+          "aggregateDeliveryRate": 7618.303660924099,
+          "latencyMs": {
+            "minimum": 0.12924999999995634,
+            "average": 1.5963332522039064,
+            "p50": 1.4950000000001182,
+            "p95": 3.0446249999999964,
+            "p99": 3.7683749999996508,
+            "maximum": 7.311874999999873
+          },
+          "serverResources": {
+            "serverIdle": {
+              "samples": 4,
+              "averageCpuPercent": 0.7925730686449616,
+              "peakCpuPercent": 2.4431022443589687,
+              "averageRssBytes": 75354112,
+              "peakRssBytes": 77791232,
+              "averageHeapUsedBytes": 11845794,
+              "peakHeapUsedBytes": 11984864
+            },
+            "clientsConnected": {
+              "samples": 4,
+              "averageCpuPercent": 22.700006486268915,
+              "peakCpuPercent": 90.21576947394539,
+              "averageRssBytes": 81137664,
+              "peakRssBytes": 81149952,
+              "averageHeapUsedBytes": 12942078,
+              "peakHeapUsedBytes": 12951368
+            },
+            "drawing": {
+              "samples": 50,
+              "averageCpuPercent": 11.711767124996635,
+              "peakCpuPercent": 21.644001774892686,
+              "averageRssBytes": 76038799.36,
+              "peakRssBytes": 81575936,
+              "averageHeapUsedBytes": 14096953.12,
+              "peakHeapUsedBytes": 15945584
+            },
+            "historyStored": {
+              "samples": 4,
+              "averageCpuPercent": 2.4030213893506716,
+              "peakCpuPercent": 9.262417816796333,
+              "averageRssBytes": 76021760,
+              "peakRssBytes": 76021760,
+              "averageHeapUsedBytes": 15466650,
+              "peakHeapUsedBytes": 15469192
+            }
+          }
+        },
+        {
+          "protocol": "binary",
+          "serverUrl": "ws://127.0.0.1:3101/",
+          "clients": 128,
+          "observers": 127,
+          "drawerId": 29,
+          "targetMessageRate": 60,
+          "achievedSourceMessageRate": 59.98292778264737,
+          "targetDurationSeconds": 5.016666666666667,
+          "actualDurationSeconds": 5.0180945,
+          "sentMessages": 301,
+          "sentApplicationBytes": 1506,
+          "expectedDeliveries": 38227,
+          "receivedMessages": 38227,
+          "receivedApplicationBytes": 191262,
+          "deliveryCompletionPercent": 100,
+          "aggregateDeliveryRate": 7617.831828396217,
+          "latencyMs": {
+            "minimum": 0.14466600000014296,
+            "average": 1.6149129653647696,
+            "p50": 1.5960410000002412,
+            "p95": 2.88183300000037,
+            "p99": 3.337332999999944,
+            "maximum": 4.586000000000013
+          },
+          "serverResources": {
+            "serverIdle": {
+              "samples": 4,
+              "averageCpuPercent": 1.4098195876738155,
+              "peakCpuPercent": 4.828728791749383,
+              "averageRssBytes": 79609856,
+              "peakRssBytes": 79609856,
+              "averageHeapUsedBytes": 11849752,
+              "peakHeapUsedBytes": 12094400
+            },
+            "clientsConnected": {
+              "samples": 4,
+              "averageCpuPercent": 22.552764897962216,
+              "peakCpuPercent": 89.52415076885897,
+              "averageRssBytes": 87588864,
+              "peakRssBytes": 87588864,
+              "averageHeapUsedBytes": 12984146,
+              "peakHeapUsedBytes": 12993328
+            },
+            "drawing": {
+              "samples": 50,
+              "averageCpuPercent": 12.52733351375975,
+              "peakCpuPercent": 35.58226927075468,
+              "averageRssBytes": 85771550.72,
+              "peakRssBytes": 88473600,
+              "averageHeapUsedBytes": 13062497.12,
+              "peakHeapUsedBytes": 15541192
+            },
+            "historyStored": {
+              "samples": 4,
+              "averageCpuPercent": 1.7286036737633832,
+              "peakCpuPercent": 6.45246206619973,
+              "averageRssBytes": 81608704,
+              "peakRssBytes": 81608704,
+              "averageHeapUsedBytes": 12727538,
+              "peakHeapUsedBytes": 12730080
+            }
+          }
+        }
+      ],
+      "summary": {
+        "trials": 3,
+        "minimumDeliveryCompletionPercent": 100,
+        "medianSourceMessageRate": 59.98434777596177,
+        "medianAggregateDeliveryRate": 7618.0121675471455,
+        "medianLatencyMs": {
+          "average": 1.6149129653647696,
+          "p50": 1.5960410000002412,
+          "p95": 3.0446249999999964,
+          "p99": 3.6822919999999613,
+          "maximum": 4.923541999999998
+        },
+        "worstTrialP99LatencyMs": 3.7683749999996508,
+        "worstObservedLatencyMs": 7.311874999999873,
+        "medianServerResources": {
+          "idleRssBytes": 79269888,
+          "connectedRssBytes": 87183360,
+          "peakDrawingRssBytes": 87801856,
+          "averageDrawingCpuPercent": 12.52733351375975,
+          "peakDrawingCpuPercent": 27.004171191136088,
+          "idleHeapUsedBytes": 11845794,
+          "storedHistoryHeapUsedBytes": 15178814
+        }
+      }
+    },
+    {
+      "clients": 256,
+      "messageRate": 60,
+      "pointCount": 300,
+      "trials": [
+        {
+          "protocol": "binary",
+          "serverUrl": "ws://127.0.0.1:3101/",
+          "clients": 256,
+          "observers": 255,
+          "drawerId": 28,
+          "targetMessageRate": 60,
+          "achievedSourceMessageRate": 59.98227732546981,
+          "targetDurationSeconds": 5.016666666666667,
+          "actualDurationSeconds": 5.018148917,
+          "sentMessages": 301,
+          "sentApplicationBytes": 1506,
+          "expectedDeliveries": 76755,
+          "receivedMessages": 76755,
+          "receivedApplicationBytes": 384030,
+          "deliveryCompletionPercent": 100,
+          "aggregateDeliveryRate": 15295.4807179948,
+          "latencyMs": {
+            "minimum": 0.11495799999966039,
+            "average": 2.7773673259852725,
+            "p50": 2.79883400000017,
+            "p95": 4.982582999999977,
+            "p99": 5.63108299999999,
+            "maximum": 6.9913329999999405
+          },
+          "serverResources": {
+            "serverIdle": {
+              "samples": 6,
+              "averageCpuPercent": 34.09724568692741,
+              "peakCpuPercent": 100.68224192972299,
+              "averageRssBytes": 82190336,
+              "peakRssBytes": 88719360,
+              "averageHeapUsedBytes": 12576852,
+              "peakHeapUsedBytes": 14242976
+            },
+            "clientsConnected": {
+              "samples": 4,
+              "averageCpuPercent": 8.968942437343737,
+              "peakCpuPercent": 34.80410080871928,
+              "averageRssBytes": 88805376,
+              "peakRssBytes": 88817664,
+              "averageHeapUsedBytes": 14602554,
+              "peakHeapUsedBytes": 14619456
+            },
+            "drawing": {
+              "samples": 50,
+              "averageCpuPercent": 20.13995235843035,
+              "peakCpuPercent": 42.04196561417812,
+              "averageRssBytes": 89679134.72,
+              "peakRssBytes": 89964544,
+              "averageHeapUsedBytes": 13046522.72,
+              "peakHeapUsedBytes": 14876712
+            },
+            "historyStored": {
+              "samples": 4,
+              "averageCpuPercent": 1.4846356246004537,
+              "peakCpuPercent": 5.509634567748091,
+              "averageRssBytes": 89964544,
+              "peakRssBytes": 89964544,
+              "averageHeapUsedBytes": 13300378,
+              "peakHeapUsedBytes": 13302920
+            }
+          }
+        },
+        {
+          "protocol": "binary",
+          "serverUrl": "ws://127.0.0.1:3101/",
+          "clients": 256,
+          "observers": 255,
+          "drawerId": 239,
+          "targetMessageRate": 60,
+          "achievedSourceMessageRate": 60.00199540722241,
+          "targetDurationSeconds": 5.016666666666667,
+          "actualDurationSeconds": 5.016499834,
+          "sentMessages": 301,
+          "sentApplicationBytes": 1506,
+          "expectedDeliveries": 76755,
+          "receivedMessages": 76755,
+          "receivedApplicationBytes": 384030,
+          "deliveryCompletionPercent": 100,
+          "aggregateDeliveryRate": 15300.508828841716,
+          "latencyMs": {
+            "minimum": 0.09912500000018554,
+            "average": 2.635982283108592,
+            "p50": 2.625332999999955,
+            "p95": 4.680624999999964,
+            "p99": 5.267499999999927,
+            "maximum": 7.069959000000381
+          },
+          "serverResources": {
+            "serverIdle": {
+              "samples": 6,
+              "averageCpuPercent": 34.2740515275051,
+              "peakCpuPercent": 101.69642581464574,
+              "averageRssBytes": 82539861.33333333,
+              "peakRssBytes": 89374720,
+              "averageHeapUsedBytes": 13003153.333333334,
+              "peakHeapUsedBytes": 15972088
+            },
+            "clientsConnected": {
+              "samples": 4,
+              "averageCpuPercent": 3.9059341467619966,
+              "peakCpuPercent": 10.032502240900113,
+              "averageRssBytes": 89776128,
+              "peakRssBytes": 89899008,
+              "averageHeapUsedBytes": 11676028,
+              "peakHeapUsedBytes": 12979376
+            },
+            "drawing": {
+              "samples": 49,
+              "averageCpuPercent": 18.944799695993773,
+              "peakCpuPercent": 31.868407666498715,
+              "averageRssBytes": 90319307.75510204,
+              "peakRssBytes": 90636288,
+              "averageHeapUsedBytes": 13074553.142857144,
+              "peakHeapUsedBytes": 14930240
+            },
+            "historyStored": {
+              "samples": 4,
+              "averageCpuPercent": 3.3709740165137605,
+              "peakCpuPercent": 13.212269033806736,
+              "averageRssBytes": 90652672,
+              "peakRssBytes": 90652672,
+              "averageHeapUsedBytes": 12785558,
+              "peakHeapUsedBytes": 12788096
+            }
+          }
+        },
+        {
+          "protocol": "binary",
+          "serverUrl": "ws://127.0.0.1:3101/",
+          "clients": 256,
+          "observers": 255,
+          "drawerId": 98,
+          "targetMessageRate": 60,
+          "achievedSourceMessageRate": 59.99600109311678,
+          "targetDurationSeconds": 5.016666666666667,
+          "actualDurationSeconds": 5.0170010419999995,
+          "sentMessages": 301,
+          "sentApplicationBytes": 1506,
+          "expectedDeliveries": 76755,
+          "receivedMessages": 76755,
+          "receivedApplicationBytes": 384030,
+          "deliveryCompletionPercent": 100,
+          "aggregateDeliveryRate": 15298.980278744779,
+          "latencyMs": {
+            "minimum": 0.11158400000022084,
+            "average": 2.5948308116995746,
+            "p50": 2.6037499999997635,
+            "p95": 4.604500000000371,
+            "p99": 5.109707999999955,
+            "maximum": 7.915917000000036
+          },
+          "serverResources": {
+            "serverIdle": {
+              "samples": 5,
+              "averageCpuPercent": 21.174209740301414,
+              "peakCpuPercent": 102.53247336566334,
+              "averageRssBytes": 81359667.2,
+              "peakRssBytes": 89702400,
+              "averageHeapUsedBytes": 12173340.8,
+              "peakHeapUsedBytes": 13734944
+            },
+            "clientsConnected": {
+              "samples": 4,
+              "averageCpuPercent": 4.572060806833027,
+              "peakCpuPercent": 17.13828236897983,
+              "averageRssBytes": 89772032,
+              "peakRssBytes": 89784320,
+              "averageHeapUsedBytes": 12941754,
+              "peakHeapUsedBytes": 12954352
+            },
+            "drawing": {
+              "samples": 50,
+              "averageCpuPercent": 19.005237227036375,
+              "peakCpuPercent": 45.60245710379666,
+              "averageRssBytes": 90682163.2,
+              "peakRssBytes": 90963968,
+              "averageHeapUsedBytes": 13051285.6,
+              "peakHeapUsedBytes": 14588752
+            },
+            "historyStored": {
+              "samples": 4,
+              "averageCpuPercent": 0.8579155212704498,
+              "peakCpuPercent": 2.9653881324374054,
+              "averageRssBytes": 90963968,
+              "peakRssBytes": 90963968,
+              "averageHeapUsedBytes": 14027386,
+              "peakHeapUsedBytes": 14029928
+            }
+          }
+        }
+      ],
+      "summary": {
+        "trials": 3,
+        "minimumDeliveryCompletionPercent": 100,
+        "medianSourceMessageRate": 59.99600109311678,
+        "medianAggregateDeliveryRate": 15298.980278744779,
+        "medianLatencyMs": {
+          "average": 2.635982283108592,
+          "p50": 2.625332999999955,
+          "p95": 4.680624999999964,
+          "p99": 5.267499999999927,
+          "maximum": 7.069959000000381
+        },
+        "worstTrialP99LatencyMs": 5.63108299999999,
+        "worstObservedLatencyMs": 7.915917000000036,
+        "medianServerResources": {
+          "idleRssBytes": 82190336,
+          "connectedRssBytes": 89772032,
+          "peakDrawingRssBytes": 90636288,
+          "averageDrawingCpuPercent": 19.005237227036375,
+          "peakDrawingCpuPercent": 42.04196561417812,
+          "idleHeapUsedBytes": 12576852,
+          "storedHistoryHeapUsedBytes": 13300378
+        }
+      }
+    }
+  ]
+}

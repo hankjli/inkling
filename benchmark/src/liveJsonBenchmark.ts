@@ -4,6 +4,7 @@ import { performance } from "node:perf_hooks"
 import WebSocket, { type RawData } from "ws"
 
 import type { ClientMessage, ServerMessage } from "../../shared/message.ts"
+import { encodeDrawingMessage } from "../../shared/protocol.ts"
 import { createDrawingMessages } from "./drawingWorkload.ts"
 
 const DEFAULT_CLIENT_COUNT = 4
@@ -215,15 +216,14 @@ const observeDrawingMessages = (
         )
       }
 
-      const handleMessage = (data: RawData) => {
-        const arrivedAt = performance.now()
-        const serialized = data.toString()
-        const message = JSON.parse(serialized) as ServerMessage
+      const handleMessage = (data: RawData, isBinary: boolean) => {
 
-        if (message.type !== "draw") {
+        if (!isBinary) {
           return
         }
 
+        const arrivedAt = performance.now()
+        const frame = data as Buffer
         const messageSentAt = sentAt[receivedMessages]
 
         if (messageSentAt === undefined) {
@@ -233,7 +233,7 @@ const observeDrawingMessages = (
         }
 
         latenciesMs.push(arrivedAt - messageSentAt)
-        receivedBytes += Buffer.byteLength(serialized, "utf8")
+        receivedBytes += frame.length
         receivedMessages += 1
 
         if (receivedMessages === expectedMessages) {
@@ -417,11 +417,10 @@ if (clientCount < 2) {
 }
 
 const messages = createDrawingMessages(pointCount)
-const serializedMessages = messages.map((message) => JSON.stringify(message))
-const totalSentBytes = serializedMessages.reduce(
-  (sum, message) => sum + Buffer.byteLength(message, "utf8"),
-  0,
+const encodedFrames = messages.map((message) =>
+  Buffer.from(new Uint8Array(encodeDrawingMessage(message))),
 )
+const totalSentBytes = encodedFrames.reduce((sum, frame) => sum + frame.length, 0)
 const targetDurationMs = (messages.length / messageRate) * 1_000
 const sentAt: number[] = []
 const clients: BenchmarkClient[] = []
@@ -475,7 +474,7 @@ try {
   const intervalMs = 1_000 / messageRate
   const sendStartedAt = performance.now()
 
-  for (const [index, serializedMessage] of serializedMessages.entries()) {
+  for (const [index, frame] of encodedFrames.entries()) {
     const targetSendTime = sendStartedAt + index * intervalMs
     const remainingDelay = targetSendTime - performance.now()
 
@@ -484,7 +483,7 @@ try {
     }
 
     sentAt[index] = performance.now()
-    drawer.socket.send(serializedMessage)
+    drawer.socket.send(frame)
   }
 
   const targetEndTime = sendStartedAt + targetDurationMs
@@ -513,7 +512,7 @@ try {
   const expectedDeliveries = messages.length * observers.length
 
   const result = {
-    protocol: "json",
+    protocol: "binary",
     serverUrl: serverUrl.href,
     clients: clients.length,
     observers: observers.length,
@@ -569,7 +568,7 @@ try {
       maximumFractionDigits: 2,
     })
 
-    console.log("Inkling live JSON WebSocket benchmark")
+    console.log("Inkling live WebSocket benchmark")
     console.log("--------------------------------------")
     console.log(`Server:                       ${result.serverUrl}`)
     console.log(`Clients:                      ${result.clients}`)

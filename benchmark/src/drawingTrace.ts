@@ -1,6 +1,6 @@
 import type { Position } from "../../shared/drawing.ts"
 
-const quantizeCoordinate = (value: number) => Math.round(value * 256) / 256
+const quantizeCoordinate = (value: number) => Math.round(value)
 
 export const createDrawingTrace = (pointCount = 600): Position[] => {
   if (!Number.isInteger(pointCount) || pointCount < 2) {

@@ -15,7 +15,7 @@ type ResourceSummary = {
 }
 
 type LiveBenchmarkResult = {
-  protocol: "json"
+  protocol: "binary"
   serverUrl: string
   clients: number
   observers: number
@@ -137,7 +137,7 @@ const runTrial = (
           CLIENTS: String(clients),
           MESSAGE_RATE: String(messageRate),
           POINTS: String(pointCount),
-          START_SERVER: "true",
+          START_SERVER: process.env.START_SERVER ?? "true",
         },
         stdio: ["ignore", "pipe", "pipe"],
       },
@@ -188,17 +188,20 @@ const summarizeTrials = (trials: LiveBenchmarkResult[]) => {
     (trial) => trial.serverResources?.historyStored ?? null,
   )
 
-  if (
-    drawingResources.some((resource) => resource === null) ||
-    idleResources.some((resource) => resource === null) ||
-    historyResources.some((resource) => resource === null)
-  ) {
-    throw new Error("A local trial did not contain server resource measurements")
-  }
+  const connectedResources = trials.map(
+    (trial) => trial.serverResources?.clientsConnected ?? null,
+  )
+
+  const hasResources =
+    drawingResources.every((resource) => resource !== null) &&
+    idleResources.every((resource) => resource !== null) &&
+    historyResources.every((resource) => resource !== null) &&
+    connectedResources.every((resource) => resource !== null)
 
   const drawing = drawingResources as ResourceSummary[]
   const idle = idleResources as ResourceSummary[]
   const history = historyResources as ResourceSummary[]
+  const connected = connectedResources as ResourceSummary[]
 
   return {
     trials: trials.length,
@@ -224,30 +227,29 @@ const summarizeTrials = (trials: LiveBenchmarkResult[]) => {
     worstObservedLatencyMs: Math.max(
       ...trials.map((trial) => trial.latencyMs.maximum),
     ),
-    medianServerResources: {
-      idleRssBytes: median(idle.map((resource) => resource.averageRssBytes)),
-      connectedRssBytes: median(
-        trials.map(
-          (trial) =>
-            trial.serverResources!.clientsConnected!.averageRssBytes,
-        ),
-      ),
-      peakDrawingRssBytes: median(
-        drawing.map((resource) => resource.peakRssBytes),
-      ),
-      averageDrawingCpuPercent: median(
-        drawing.map((resource) => resource.averageCpuPercent),
-      ),
-      peakDrawingCpuPercent: median(
-        drawing.map((resource) => resource.peakCpuPercent),
-      ),
-      idleHeapUsedBytes: median(
-        idle.map((resource) => resource.averageHeapUsedBytes),
-      ),
-      storedHistoryHeapUsedBytes: median(
-        history.map((resource) => resource.averageHeapUsedBytes),
-      ),
-    },
+    medianServerResources: hasResources
+      ? {
+          idleRssBytes: median(idle.map((resource) => resource.averageRssBytes)),
+          connectedRssBytes: median(
+            connected.map((resource) => resource.averageRssBytes),
+          ),
+          peakDrawingRssBytes: median(
+            drawing.map((resource) => resource.peakRssBytes),
+          ),
+          averageDrawingCpuPercent: median(
+            drawing.map((resource) => resource.averageCpuPercent),
+          ),
+          peakDrawingCpuPercent: median(
+            drawing.map((resource) => resource.peakCpuPercent),
+          ),
+          idleHeapUsedBytes: median(
+            idle.map((resource) => resource.averageHeapUsedBytes),
+          ),
+          storedHistoryHeapUsedBytes: median(
+            history.map((resource) => resource.averageHeapUsedBytes),
+          ),
+        }
+      : null,
   }
 }
 
@@ -302,7 +304,7 @@ for (const clients of clientMatrix) {
 const gitStatus = git(["status", "--porcelain"])
 const report = {
   schemaVersion: 1,
-  benchmark: "inkling-json-websocket-baseline",
+  benchmark: "inkling-binary-websocket-baseline",
   generatedAt: new Date().toISOString(),
   repository: {
     commit: git(["rev-parse", "HEAD"]),
@@ -328,7 +330,7 @@ const report = {
 }
 
 const configuredResultFile =
-  process.env.RESULT_FILE ?? "results/json-baseline.json"
+  process.env.RESULT_FILE ?? "results/binary-suite.json"
 const resultFile = isAbsolute(configuredResultFile)
   ? configuredResultFile
   : resolve(benchmarkDirectory, configuredResultFile)
@@ -336,13 +338,13 @@ const resultFile = isAbsolute(configuredResultFile)
 await mkdir(dirname(resultFile), { recursive: true })
 await writeFile(resultFile, `${JSON.stringify(report, null, 2)}\n`, "utf8")
 
-console.log("\nJSON baseline suite complete")
+console.log("\nBinary baseline suite complete")
 console.log(`Results: ${resultFile}`)
 console.log("\nclients  rate   delivery  median p50  median p95  median p99  avg CPU")
 
 for (const scenario of scenarios) {
   const { summary } = scenario
   console.log(
-    `${String(scenario.clients).padEnd(8)} ${String(scenario.messageRate).padEnd(6)} ${summary.minimumDeliveryCompletionPercent.toFixed(0).padStart(7)}% ${summary.medianLatencyMs.p50.toFixed(2).padStart(10)} ms ${summary.medianLatencyMs.p95.toFixed(2).padStart(10)} ms ${summary.medianLatencyMs.p99.toFixed(2).padStart(10)} ms ${summary.medianServerResources.averageDrawingCpuPercent.toFixed(2).padStart(7)}%`,
+    `${String(scenario.clients).padEnd(8)} ${String(scenario.messageRate).padEnd(6)} ${summary.minimumDeliveryCompletionPercent.toFixed(0).padStart(7)}% ${summary.medianLatencyMs.p50.toFixed(2).padStart(10)} ms ${summary.medianLatencyMs.p95.toFixed(2).padStart(10)} ms ${summary.medianLatencyMs.p99.toFixed(2).padStart(10)} ms ${(summary.medianServerResources ? `${summary.medianServerResources.averageDrawingCpuPercent.toFixed(2)}%` : "n/a").padStart(8)}`,
   )
 }

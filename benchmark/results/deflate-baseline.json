@@ -1,13 +1,13 @@
 {
   "protocol": "json+permessage-deflate",
-  "tracePoints": 600,
+  "tracePoints": 601,
   "messageRate": 60,
-  "durationSeconds": 10,
-  "messages": 600,
+  "durationSeconds": 10.016666666666667,
+  "messages": 601,
   "jsonBaseline": {
-    "totalBytes": 94553,
-    "averageBytesPerMessage": 157.58833333333334,
-    "bytesPerSecond": 9455.3
+    "totalBytes": 18563,
+    "averageBytesPerMessage": 30.88685524126456,
+    "bytesPerSecond": 1853.2113144758735
   },
   "variants": [
     {
@@ -16,11 +16,11 @@
       "threshold": 1024,
       "contextTakeover": true,
       "messagesCompressed": 0,
-      "totalBytes": 94553,
-      "averageBytesPerMessage": 157.58833333333334,
-      "minimumMessageBytes": 112,
-      "maximumMessageBytes": 162,
-      "bytesPerSecond": 9455.3,
+      "totalBytes": 18563,
+      "averageBytesPerMessage": 30.88685524126456,
+      "minimumMessageBytes": 30,
+      "maximumMessageBytes": 63,
+      "bytesPerSecond": 1853.2113144758735,
       "reductionVsJsonPercent": 0
     },
     {
@@ -28,26 +28,26 @@
       "label": "permessage-deflate (threshold 0, context takeover)",
       "threshold": 0,
       "contextTakeover": true,
-      "messagesCompressed": 600,
-      "totalBytes": 12247,
-      "averageBytesPerMessage": 20.411666666666665,
-      "minimumMessageBytes": 15,
-      "maximumMessageBytes": 97,
-      "bytesPerSecond": 1224.7,
-      "reductionVsJsonPercent": 87.04747601874081
+      "messagesCompressed": 601,
+      "totalBytes": 4992,
+      "averageBytesPerMessage": 8.306156405990016,
+      "minimumMessageBytes": 4,
+      "maximumMessageBytes": 60,
+      "bytesPerSecond": 498.36938435940095,
+      "reductionVsJsonPercent": 73.1077950762269
     },
     {
       "key": "deflate-no-context",
       "label": "permessage-deflate (threshold 0, NO context takeover)",
       "threshold": 0,
       "contextTakeover": false,
-      "messagesCompressed": 600,
-      "totalBytes": 73975,
-      "averageBytesPerMessage": 123.29166666666667,
-      "minimumMessageBytes": 97,
-      "maximumMessageBytes": 128,
-      "bytesPerSecond": 7397.5,
-      "reductionVsJsonPercent": 21.763455416538868
+      "messagesCompressed": 601,
+      "totalBytes": 19722,
+      "averageBytesPerMessage": 32.8153078202995,
+      "minimumMessageBytes": 30,
+      "maximumMessageBytes": 60,
+      "bytesPerSecond": 1968.91846921797,
+      "reductionVsJsonPercent": -6.243602865916076
     }
   ]
 }
