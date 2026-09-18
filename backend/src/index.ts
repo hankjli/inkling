@@ -36,8 +36,33 @@ const players = new Map<WebSocket, number>()
 const guessedCorrectly = new Set<number>()
 const playerScores = new Map<number, number>() // id to score
 const alreadyDrawn = new Set<number>()
-// stored as raw encoded binary frames so replay is a straight re-send
-const roundDrawingHistory: Buffer[] = []
+const INITIAL_HISTORY_BYTES = 16 * 1024
+const MAX_HISTORY_BYTES = 1024 * 1024
+
+let roundDrawingHistory = Buffer.alloc(INITIAL_HISTORY_BYTES)
+let historyLength = 0
+let historyOverflowed = false
+
+const appendToHistory = (frame: Buffer) => {
+    while (historyLength + frame.length > roundDrawingHistory.length) {
+        const grown = Math.min(roundDrawingHistory.length * 2, MAX_HISTORY_BYTES)
+
+        if (grown <= roundDrawingHistory.length) {
+            if (!historyOverflowed) {
+                console.log("round history is full, stopped recording for replay")
+                historyOverflowed = true
+            }
+            return
+        }
+
+        const bigger = Buffer.alloc(grown)
+        roundDrawingHistory.copy(bigger, 0, 0, historyLength)
+        roundDrawingHistory = bigger
+    }
+
+    frame.copy(roundDrawingHistory, historyLength)
+    historyLength += frame.length
+}
 
 const maxPoints = 1000
 
@@ -101,7 +126,8 @@ const endRound = () => {
 }
 
 const startNextRound = () => {
-    roundDrawingHistory.length = 0
+    historyLength = 0
+    historyOverflowed = false
     nextRoundTimeoutId = null
     const potentialDrawers = [...players.values()].filter((id) => !alreadyDrawn.has(id))
 
@@ -257,8 +283,8 @@ wss.on("connection", (socket) => {
                 return
             }
 
-            const frame = Buffer.from(message as Buffer)
-            roundDrawingHistory.push(frame)
+            const frame = message as Buffer
+            appendToHistory(frame)
             for (const client of wss.clients) {
                 if (client.readyState === WebSocket.OPEN && socket !== client) {
                     client.send(frame, { binary: true })
@@ -364,8 +390,11 @@ wss.on("connection", (socket) => {
             }
         }
         if (msg.type === "request round history") {
-            for (const frame of roundDrawingHistory) {
-                socket.send(frame, { binary: true })
+            if (historyLength > 0) {
+                socket.send(
+                    Buffer.from(roundDrawingHistory.subarray(0, historyLength)),
+                    { binary: true },
+                )
             }
         }
     })

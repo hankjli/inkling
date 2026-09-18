@@ -13,6 +13,21 @@ export const Opcode = {
     draw: 0x03,
 } as const
 
+const BRUSH_STATE_BYTES = 6
+const POINT_BYTES = 5
+
+const frameByteLength = (opcode: number) => {
+    switch (opcode) {
+        case Opcode.brushState:
+            return BRUSH_STATE_BYTES
+        case Opcode.strokeStart:
+        case Opcode.draw:
+            return POINT_BYTES
+        default:
+            throw new Error(`unknown drawing opcode: ${opcode}`)
+    }
+}
+
 const MODE_DRAW = 0
 const MODE_ERASE = 1
 const LITTLE_ENDIAN = true
@@ -39,7 +54,7 @@ const toHexColor = (r: number, g: number, b: number) => {
 
 export const encodeDrawingMessage = (message: DrawingMessage): ArrayBuffer => {
     if (message.type === "brush state") {
-        const buffer = new ArrayBuffer(6)
+        const buffer = new ArrayBuffer(BRUSH_STATE_BYTES)
         const view = new DataView(buffer)
         const [r, g, b] = parseHexColor(message.color)
 
@@ -53,7 +68,7 @@ export const encodeDrawingMessage = (message: DrawingMessage): ArrayBuffer => {
         return buffer
     }
 
-    const buffer = new ArrayBuffer(5)
+    const buffer = new ArrayBuffer(POINT_BYTES)
     const view = new DataView(buffer)
 
     view.setUint8(0, message.type === "stroke start" ? Opcode.strokeStart : Opcode.draw)
@@ -63,35 +78,61 @@ export const encodeDrawingMessage = (message: DrawingMessage): ArrayBuffer => {
     return buffer
 }
 
-export const decodeDrawingMessage = (data: ArrayBuffer | Uint8Array): DrawingMessage => {
-    const view =
-        data instanceof Uint8Array
-            ? new DataView(data.buffer, data.byteOffset, data.byteLength)
-            : new DataView(data)
+const toView = (data: ArrayBuffer | Uint8Array) =>
+    data instanceof Uint8Array
+        ? new DataView(data.buffer, data.byteOffset, data.byteLength)
+        : new DataView(data)
 
-    const opcode = view.getUint8(0)
+const decodeFrameAt = (view: DataView, offset: number): DrawingMessage => {
+    const opcode = view.getUint8(offset)
 
     switch (opcode) {
         case Opcode.brushState:
             return {
                 type: "brush state",
-                color: toHexColor(view.getUint8(1), view.getUint8(2), view.getUint8(3)),
-                size: view.getUint8(4),
-                mode: view.getUint8(5) === MODE_ERASE ? "erase" : "draw",
+                color: toHexColor(
+                    view.getUint8(offset + 1),
+                    view.getUint8(offset + 2),
+                    view.getUint8(offset + 3),
+                ),
+                size: view.getUint8(offset + 4),
+                mode: view.getUint8(offset + 5) === MODE_ERASE ? "erase" : "draw",
             }
         case Opcode.strokeStart:
             return {
                 type: "stroke start",
-                x: view.getUint16(1, LITTLE_ENDIAN),
-                y: view.getUint16(3, LITTLE_ENDIAN),
+                x: view.getUint16(offset + 1, LITTLE_ENDIAN),
+                y: view.getUint16(offset + 3, LITTLE_ENDIAN),
             }
         case Opcode.draw:
             return {
                 type: "draw",
-                x: view.getUint16(1, LITTLE_ENDIAN),
-                y: view.getUint16(3, LITTLE_ENDIAN),
+                x: view.getUint16(offset + 1, LITTLE_ENDIAN),
+                y: view.getUint16(offset + 3, LITTLE_ENDIAN),
             }
         default:
             throw new Error(`unknown drawing opcode: ${opcode}`)
     }
+}
+
+export const decodeDrawingMessage = (data: ArrayBuffer | Uint8Array): DrawingMessage =>
+    decodeFrameAt(toView(data), 0)
+
+export const decodeDrawingMessages = (data: ArrayBuffer | Uint8Array): DrawingMessage[] => {
+    const view = toView(data)
+    const messages: DrawingMessage[] = []
+    let offset = 0
+
+    while (offset < view.byteLength) {
+        const length = frameByteLength(view.getUint8(offset))
+
+        if (offset + length > view.byteLength) {
+            throw new Error("truncated drawing frame in buffer")
+        }
+
+        messages.push(decodeFrameAt(view, offset))
+        offset += length
+    }
+
+    return messages
 }
